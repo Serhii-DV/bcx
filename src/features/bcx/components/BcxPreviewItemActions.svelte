@@ -17,7 +17,6 @@ import {
   Filter,
   PanelTop,
   Pin,
-  Search,
 } from '@lucide/svelte';
 import { DropdownMenu } from 'bits-ui';
 import { openUrlInActiveTab } from 'src/core/extensionActions';
@@ -26,12 +25,11 @@ import type { TreeItem } from 'src/features/treeview/TreeItem';
 import BandcampIcon from 'src/lib/components/BandcampIcon.svelte';
 import { copyToClipboard } from 'src/utils/clipboard';
 import { formatTelegramHashtag } from 'src/utils/telegramHashtag';
-import { onDestroy, type Snippet } from 'svelte';
+import { onDestroy } from 'svelte';
 import { createPinnedPage, samePinnedPage } from '../pinnedNavigation';
 import { pinnedPageFromItem } from '../pinnedPage';
 import { getItemPreviewContext } from '../stores/itemPreview';
 import { changePin, pinnedNavigation } from '../stores/pinnedNavigation';
-import BcxPinButton from './BcxPinButton.svelte';
 import type { ReleaseFilterOption } from './releaseFilter';
 
 let {
@@ -47,12 +45,9 @@ let {
   releaseYear,
   additionalCopyItems = [],
   previewItem,
-  keepInPreview = false,
   iconOnly = false,
   toolbar = false,
-  variant = 'menu',
   menuLabel,
-  relatedActions,
   filterOptions = [],
   onFilter,
   onPreview,
@@ -69,12 +64,9 @@ let {
   releaseYear?: number;
   additionalCopyItems?: CopyItem[];
   previewItem?: TreeItem;
-  keepInPreview?: boolean;
   iconOnly?: boolean;
   toolbar?: boolean;
-  variant?: 'menu' | 'toolbar';
   menuLabel?: string;
-  relatedActions?: Snippet;
   filterOptions?: ReleaseFilterOption[];
   onPreview?: (item: TreeItem, trigger: HTMLElement) => void;
   onFilter?: (query: string) => void;
@@ -262,43 +254,7 @@ async function copy(value: string) {
   {/if}
 {/snippet}
 
-<div bind:this={container} class="preview-item-actions" class:toolbar class:named-title={!toolbar && (kind === 'band' || (kind === 'release' && keepInPreview))}>
-  {#if variant === 'toolbar'}
-    {#if pageUrl}
-      {@const destination = pageUrl}
-      <a class="bcx-section-tab" href={destination} aria-label={iconOnly ? `Open ${name} on Bandcamp` : undefined} title={`Open ${name} on Bandcamp\n${destination}`} onclick={(event) => void openPage(event, destination)}>
-        <BandcampIcon size={16} class="shrink-0" aria-hidden="true" />
-        {#if !iconOnly}<span>Open</span><ExternalLink size={12} class="shrink-0" aria-hidden="true" />{/if}
-      </a>
-    {/if}
-    {#if pinPage}<BcxPinButton page={pinPage} toolbar={true} {iconOnly} />{/if}
-    {@render relatedActions?.()}
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger class="bcx-section-tab" aria-label={`Copy ${kind} details: ${name}`} title={`Copy ${kind} details: ${name}`}>
-        {#if copied}<Check size={16} class="shrink-0 text-emerald-300" aria-hidden="true" />{:else}<Copy size={16} aria-hidden="true" />{/if}
-        {#if !iconOnly}<span>Copy</span><ChevronDown size={14} aria-hidden="true" />{/if}
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal to={container?.closest('.bcx-side-panel-shell') ?? undefined}>
-        <DropdownMenu.Content class="preview-item-menu" align="start" sideOffset={4} strategy="fixed">{@render copyMenuItems()}</DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-    {#if search}
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger class="bcx-section-tab" aria-label={`Search ${kind}: ${name}`} title={`Search ${kind}: ${name}`}>
-          <Search size={16} aria-hidden="true" />
-          {#if !iconOnly}<span>Search</span><ChevronDown size={14} aria-hidden="true" />{/if}
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal to={container?.closest('.bcx-side-panel-shell') ?? undefined}>
-          <DropdownMenu.Content class="preview-item-menu" align="start" sideOffset={4} strategy="fixed">{@render searchMenuItems()}</DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
-    {/if}
-    {#if preview && previewItem && !keepInPreview}
-      <button type="button" class="bcx-section-tab" aria-label={`${previewLabel}: ${name}`} title={`${previewLabel}: ${name}`} onclick={() => { if (previewItem) preview.show(previewItem); }}>
-        <Eye size={16} aria-hidden="true" /><span>Preview</span>
-      </button>
-    {/if}
-  {:else}
+<div bind:this={container} class="preview-item-actions" class:toolbar class:named-title={!toolbar && kind === 'band'}>
   <DropdownMenu.Root>
     <DropdownMenu.Trigger class={iconOnly && !toolbar ? 'item-button item-menu-trigger' : 'bcx-section-tab'} aria-label={actionTitle} title={`${actionTitle}\n${copyValue}${pageUrl ? `\n${pageUrl}` : ''}`} onclick={(event) => { if (iconOnly) event.stopPropagation(); }} onkeydown={(event) => { if (iconOnly) event.stopPropagation(); }} ondblclick={(event) => { if (iconOnly) event.stopPropagation(); }}>
       {#snippet child({ props })}
@@ -333,7 +289,7 @@ async function copy(value: string) {
             {/snippet}
           </DropdownMenu.Item>
         {/if}
-        {#if (onPreview || preview) && previewItem && !keepInPreview}
+        {#if (onPreview || preview) && previewItem}
           <DropdownMenu.Item class="preview-item-menu-action" onSelect={showItemPreview}>
             <Eye size={14} class="shrink-0" aria-hidden="true" />
             <span>{previewLabel}</span>
@@ -379,8 +335,6 @@ async function copy(value: string) {
       </DropdownMenu.Content>
     </DropdownMenu.Portal>
   </DropdownMenu.Root>
-  {#if keepInPreview && !iconOnly && pinPage}<BcxPinButton page={pinPage} {toolbar} />{/if}
-  {/if}
   <span role="status" class="sr-only">{copied ? 'Copied' : ''}</span>
   {#if error}<span role="alert">{error}</span>{/if}
 </div>

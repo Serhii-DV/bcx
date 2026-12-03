@@ -268,7 +268,7 @@ let dates = $derived(
 {/snippet}
 
 {#snippet releaseActions()}
-  <BcxReleaseItemActions {item} {information} keepInPreview toolbar variant="toolbar" relatedActions={parentActions} {additionalCopyItems} />
+  <BcxReleaseItemActions {item} {information} {onPreview} toolbar {additionalCopyItems} />
 {/snippet}
 
 {#snippet releaseNotes()}
@@ -289,7 +289,7 @@ let dates = $derived(
   subheading={information.artist}
   subheadingSize={1.125}
   details={releaseNotes}
-  actions={releaseActions}
+  actions={bandLinks.parent ? parentActions : undefined}
   actionsBeforeHeader={true}
   fitContent={true}
   treeData={emptyTree}
@@ -354,7 +354,7 @@ let dates = $derived(
   {#if loading}<p class="release-status" role="status">Loading release details…</p>{/if}
   {#if error}<p class="band-links-error" role="alert">{error}</p>{/if}
   <div class="release-preview-tabs">
-    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title } }} responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
+    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title } }} navigationActions={releaseActions} responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
   </div>
 {/snippet}
 

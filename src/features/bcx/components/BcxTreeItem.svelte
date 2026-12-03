@@ -127,7 +127,7 @@ async function openBrowserPage(url: string) {
   {#if item.bandPreview}
     <BcxBandActions {item} {onPreview} />
   {:else if item.previewInformation}
-    <BcxReleaseItemActions {item} information={item.previewInformation} {onPreview} iconOnly onFilter={treeFilter?.enabled() ? treeFilter.setQuery : undefined} />
+    <BcxReleaseItemActions {item} information={item.previewInformation} {onPreview} onFilter={treeFilter?.enabled() ? treeFilter.setQuery : undefined} />
   {:else}
     {#each primaryButtons as button}
       {@render treeItemButton(button)}
