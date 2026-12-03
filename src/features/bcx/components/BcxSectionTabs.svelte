@@ -29,7 +29,6 @@ let {
   label = 'Music Explorer sections',
   actions,
   leadingActions,
-  firstTabActions,
   navigationActions,
   onValueChange,
   wrapActions = false,
@@ -42,7 +41,6 @@ let {
   label?: string;
   actions?: Snippet;
   leadingActions?: Snippet;
-  firstTabActions?: Snippet;
   navigationActions?: Snippet;
   onValueChange?: (id: string) => void;
   wrapActions?: boolean;
@@ -53,7 +51,6 @@ let {
 let bar = $state<HTMLDivElement>();
 let actionsElement = $state<HTMLDivElement>();
 let leadingActionsElement = $state<HTMLDivElement>();
-let firstTabActionsElement = $state<HTMLDivElement>();
 let navigationActionsElement = $state<HTMLDivElement>();
 let measurements: HTMLDivElement;
 let iconMeasurements = $state<HTMLDivElement>();
@@ -80,10 +77,7 @@ $effect(() => {
 $effect(() => {
   const barElement = bar;
   if (!barElement) return;
-  const currentTabs = tabs.map((tab, index) => ({
-    ...tab,
-    keepVisible: index === 0 && !!firstTabActions,
-  }));
+  const currentTabs = tabs;
   if (vertical) {
     compact = false;
     iconOnly = false;
@@ -93,7 +87,6 @@ $effect(() => {
   }
   const currentActions = actionsElement;
   const currentLeadingActions = leadingActionsElement;
-  const currentFirstTabActions = firstTabActionsElement;
   const currentNavigationActions = navigationActionsElement;
   const useActionButtons = !!onValueChange;
   const currentIconMeasurements = iconMeasurements;
@@ -114,9 +107,6 @@ $effect(() => {
     const availableWidth =
       barElement.clientWidth -
       8 -
-      (currentFirstTabActions
-        ? currentFirstTabActions.getBoundingClientRect().width + 4
-        : 0) -
       (currentNavigationActions
         ? currentNavigationActions.getBoundingClientRect().width + 4
         : 0) -
@@ -186,7 +176,6 @@ $effect(() => {
     observer.observe(currentIconCountMeasurements);
   if (currentActions) observer.observe(currentActions);
   if (currentLeadingActions) observer.observe(currentLeadingActions);
-  if (currentFirstTabActions) observer.observe(currentFirstTabActions);
   if (currentNavigationActions) observer.observe(currentNavigationActions);
   measure();
   return () => observer.disconnect();
@@ -305,9 +294,6 @@ async function handleCloseAutoFocus(event: Event) {
           {@render tabLabel(tab, compact)}
         </Tabs.Trigger>
       {/if}
-      {#if firstTabActions && tab === tabs[0]}
-        <div bind:this={firstTabActionsElement} class="bcx-first-tab-actions">{@render firstTabActions()}</div>
-      {/if}
     {/each}
     {#if navigationActions}
       <div bind:this={navigationActionsElement} class="bcx-navigation-actions" role="group" aria-label="Page actions">{@render navigationActions()}</div>
@@ -397,8 +383,6 @@ async function handleCloseAutoFocus(event: Event) {
 
 <style>
   .has-navigation-actions :global(.bcx-visible-tabs) { flex: 1 1 0%; align-items: center; }
-  .bcx-first-tab-actions { display: flex; flex: 0 0 auto; max-width: min(40%, 200px); }
-  .bcx-first-tab-actions :global(.bcx-section-tab) { max-width: 100%; }
   .bcx-navigation-actions { display: flex; flex: 0 0 auto; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; }
   .bcx-section-leading-actions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; max-width: 100%; }
   .action-navigation { flex-wrap: wrap; }
@@ -573,8 +557,6 @@ async function handleCloseAutoFocus(event: Event) {
   .vertical :global(.bcx-visible-tabs) { flex: 0 0 auto; flex-direction: column; flex-wrap: nowrap; min-width: 0; overflow: visible; }
   .vertical .bcx-navigation-actions { flex-direction: column; align-items: stretch; max-width: 100%; width: 100%; margin-top: 4px; }
   .vertical .bcx-navigation-actions :global(.bcx-section-tab) { width: 100%; max-width: none; justify-content: flex-start; }
-  .vertical .bcx-first-tab-actions { display: block; max-width: none; }
-  .vertical .bcx-first-tab-actions :global(.bcx-section-tab) { width: 100%; }
   .vertical.has-navigation-actions :global(.bcx-visible-tabs) { align-items: stretch; }
   .vertical :global(.bcx-visible-tabs > .bcx-section-tab) { max-width: none; justify-content: flex-start; }
 </style>

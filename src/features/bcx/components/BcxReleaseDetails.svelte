@@ -19,7 +19,6 @@ import {
 import { items, text } from 'src/features/treeview/TreeItemBuilder';
 import {
   ICON_DISC,
-  ICON_FILE_TEXT,
   ICON_LIST_MUSIC,
   ICON_MIC,
   ICON_TAGS,
@@ -200,14 +199,6 @@ let tabTree = $derived.by(() => {
       ).flat(),
     }),
   });
-  if (information.credits?.trim())
-    data.add({
-      label: 'Credits',
-      pathKey: 'credits',
-      image: ICON_FILE_TEXT,
-      hasChildren: true,
-      showChildrenCount: false,
-    });
   data.add({
     ...(tracks ??
       items('Tracks', [text('No saved tracks for this release.')])
@@ -256,25 +247,29 @@ let dates = $derived(
 );
 </script>
 
-{#snippet parentActions()}
+{#snippet releaseActions()}
   {#if bandLinks.parent}
     {@const parent = bandLinks.parent}
-    {#if bandLinks.publisher?.url.hasSameHostname(parent.url)}
-      <BcxPreviewItemActions url={parent.url} image={parent.image} name={parent.name} menuLabel={parent.name} kind="label" copyValue={parent.name} copyLabelHashtag previewItem={bandPreviewItem(parent)} toolbar />
-    {:else}
-      <BcxBandActions item={bandPreviewItem(parent)} menuLabel={parent.name} toolbar />
-    {/if}
+    <div class="release-parent-actions">
+      {#if bandLinks.publisher?.url.hasSameHostname(parent.url)}
+        <BcxPreviewItemActions url={parent.url} image={parent.image} name={parent.name} menuLabel={parent.name} kind="label" copyValue={parent.name} copyLabelHashtag previewItem={bandPreviewItem(parent)} toolbar />
+      {:else}
+        <BcxBandActions item={bandPreviewItem(parent)} menuLabel={parent.name} toolbar />
+      {/if}
+    </div>
   {/if}
-{/snippet}
-
-{#snippet releaseActions()}
   <BcxReleaseItemActions {item} {information} {onPreview} toolbar {additionalCopyItems} />
 {/snippet}
 
 {#snippet releaseNotes()}
-  {#if information.description}
+  {#if information.description || information.credits?.trim()}
     <div class="release-notes">
-      <section aria-label="About this release"><h4>About this release</h4><p>{information.description}</p></section>
+      {#if information.description}
+        <section aria-label="About this release"><h4>About this release</h4><p>{information.description}</p></section>
+      {/if}
+      {#if information.credits?.trim()}
+        <section aria-label="Release credits"><h4>Credits</h4><p>{information.credits}</p></section>
+      {/if}
     </div>
   {/if}
 {/snippet}
@@ -330,10 +325,6 @@ let dates = $derived(
     <div class="release-info-content bcx-info-scroll">{@render releaseInfo()}</div>
   {:else if root.pathKey === 'artists'}
     <BcxArtistsPanel {root} {onPreview} splitView />
-  {:else if root.pathKey === 'credits'}
-    <div class="release-info-content">
-      <section class="release-notes" aria-label="Release credits"><h4>Credits</h4><p>{information.credits}</p></section>
-    </div>
   {:else if root.pathKey === 'tags'}
     <section class="release-info-content" aria-label="Release tags">
       <div class="release-tags">
@@ -352,7 +343,7 @@ let dates = $derived(
   {#if loading}<p class="release-status" role="status">Loading release details…</p>{/if}
   {#if error}<p class="band-links-error" role="alert">{error}</p>{/if}
   <div class="release-preview-tabs">
-    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title } }} firstTabActions={bandLinks.parent ? parentActions : undefined} navigationActions={releaseActions} responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
+    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title } }} navigationActions={releaseActions} responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
   </div>
 {/snippet}
 
@@ -371,6 +362,10 @@ let dates = $derived(
 .release-trailing-actions { display: flex; flex-shrink: 0; margin-left: auto; }
 .release-details { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow: hidden; }
 .release-preview-tabs { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow: hidden; }
+.release-preview-tabs :global(.bcx-section-tabs:not(.vertical) .bcx-navigation-actions) { flex-wrap: nowrap; max-width: 60%; }
+.release-parent-actions { display: flex; min-width: 0; }
+:global(.bcx-section-tabs.vertical) .release-parent-actions { display: block; width: 100%; }
+.release-parent-actions :global(.bcx-section-tab) { max-width: 100%; }
 .release-info-content { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow-y: auto; }
 .release-notes { display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 1rem 1rem; font-size: 0.8125rem; }
 .release-notes h4 { margin: 0 0 0.375rem; font-size: 0.875rem; font-weight: 500; color: #e5e7eb; }
