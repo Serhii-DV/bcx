@@ -87,7 +87,9 @@ pnpm fix           # Fix linting and formatting issues (writes changes)
 ## Changelog
 
 - Automatically update `CHANGELOG.md` in the same task when implementing a new feature, fixing a bug, or changing application logic or behavior. Do not wait for a separate user request.
-- Add concise entries describing the resulting behavior and its impact. Follow the existing changelog format and categories, and use the unreleased section; create it if missing.
+- Keep each entry to one short sentence describing a change readers will notice. Include any required upgrade action.
+- Put implementation details, UI walkthroughs, and longer explanations in the relevant document under `docs/`. Link from the changelog when useful.
+- Follow the existing changelog format and categories, and use the unreleased section; create it if missing.
 - Update an existing unreleased entry when refining the same change instead of adding duplicate entries. Preserve released entries.
 - Do not bump versions, assign release dates, or run release commands unless explicitly requested.
 - Documentation-only, formatting-only, and test-only changes do not require changelog entries unless requested.
