@@ -1,6 +1,5 @@
 <script lang="ts">
 import { X } from '@lucide/svelte';
-import type { FanDataset } from 'src/bandcamp/domain/fanData/data';
 import {
   FAN_LIBRARY_REVISION_KEY,
   isFanLibraryChange,
@@ -261,7 +260,9 @@ function usesFilterNavigation(section: SidePanelSection): boolean {
   );
 }
 
-const fanCatalogPrimaryLabels: Record<FanDataset, string> = {
+const primaryTabLabels: Readonly<Partial<Record<string, string>>> = {
+  history: 'All',
+  [RELEASE_CALENDAR_ID]: 'Upcoming',
   wishlist: 'Releases',
   collection: 'Releases',
   'following-bands': 'Latest added',
@@ -835,18 +836,20 @@ $effect(() => {
                       {@const treeData = sectionTreeDataById[section.id]}
                       {@const dataset = section.fanSync?.dataset}
                       {@const sortBands = dataset === 'following-bands'}
-                      {@const primaryRoot = dataset ? treeData.items.find((item) => item.label === fanCatalogPrimaryLabels[dataset]) : undefined}
+                      {@const primaryLabel = primaryTabLabels[dataset ?? section.id]}
+                      {@const primaryRoot = primaryLabel ? treeData.items.find((item) => item.label === primaryLabel) : undefined}
+                      {@const sectionTabOverrides = primaryRoot?.path ? {
+                        [primaryRoot.path]: {
+                          label: section.label,
+                          image: section.image,
+                          count: primaryRoot.childrenCount ?? primaryRoot.children?.length ?? 0,
+                          keepLabelAndCount: true,
+                        },
+                      } : undefined}
                       {@const catalogNavigation = {
-                        heading: primaryRoot?.path || !usesToolbarNavigation(section) ? undefined : panelHeading,
-                        leadingActions: primaryRoot?.path && !browserPanel && !navigationExpanded ? closeAction : undefined,
-                        sectionTabOverrides: primaryRoot?.path ? {
-                          [primaryRoot.path]: {
-                            label: section.label,
-                            image: section.image,
-                            count: primaryRoot.childrenCount ?? primaryRoot.children?.length ?? 0,
-                            keepLabelAndCount: true,
-                          },
-                        } : undefined,
+                        heading: sectionTabOverrides || !usesToolbarNavigation(section) ? undefined : panelHeading,
+                        leadingActions: sectionTabOverrides && !browserPanel && !navigationExpanded ? closeAction : undefined,
+                        sectionTabOverrides,
                       }}
                       {#if sortBands || dataset === 'wishlist' || dataset === 'collection'}
                         <BcxFilteredCatalog
@@ -869,7 +872,7 @@ $effect(() => {
                         {#if section.id.startsWith('band-')}
                           <BcxBandPanel treeData={sectionTreeDataById[section.id]} initialSelectedHref={section.initialSelectedHref} navigationInFilter={true} leadingActions={!browserPanel && !navigationExpanded ? closeAction : undefined} />
                         {:else}
-                          <BcxRootSectionTabs treeData={sectionTreeDataById[section.id]} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} heading={usesToolbarNavigation(section) ? panelHeading : undefined} navigationInFilter={usesFilterNavigation(section)} navigationInToolbar={usesToolbarNavigation(section)} compactWhenOverflowing={usesToolbarNavigation(section)} countBadges={usesToolbarNavigation(section)} responsiveSidebar={true} />
+                          <BcxRootSectionTabs {treeData} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} {...catalogNavigation} navigationInFilter={usesFilterNavigation(section)} navigationInToolbar={usesToolbarNavigation(section)} compactWhenOverflowing={usesToolbarNavigation(section)} countBadges={usesToolbarNavigation(section)} responsiveSidebar={true} />
                         {/if}
                       {/key}
                       {/if}
