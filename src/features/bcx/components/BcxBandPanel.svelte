@@ -90,7 +90,7 @@ let catalog = $derived.by(() => {
 {/snippet}
 
 {#snippet bandActions()}
-  {#if bandAbout}<BcxBandActions item={bandAbout} {bandUrl} toolbar />{/if}
+  {#if bandAbout}<BcxBandActions item={bandAbout} {bandUrl} toolbar menuIcon="chevron" />{/if}
 {/snippet}
 
 <div class="band-panel">
@@ -106,6 +106,7 @@ let catalog = $derived.by(() => {
         image: bandAbout?.aboutProfile?.image ?? ICON_DISC,
         count: loading || error ? undefined : releaseCount,
         keepLabelAndCount: true,
+        menu: bandAbout ? bandActions : undefined,
       },
     }}
     {initialSelectedHref}
@@ -114,7 +115,6 @@ let catalog = $derived.by(() => {
     actions={trailingActions}
     navigationInToolbar
     {navigationInFilter}
-    navigationActions={bandAbout ? bandActions : undefined}
     compactWhenOverflowing
     countBadges
   />

@@ -497,6 +497,8 @@ async function handleCloseAutoFocus(event: Event) {
     min-width: 4rem;
     padding-block: 4px;
   }
+  .compact.action-navigation .bcx-tab-menu-group { flex: 1 1 8rem; }
+  .compact.action-navigation .bcx-tab-menu-group > :global(.bcx-section-tab:has(.keep-label-and-count)) { min-width: 6rem; }
   :global(.bcx-section-tab:hover),
   :global(.bcx-section-tab[data-state='active']),
   :global(.bcx-section-menu-item[data-highlighted]) {
