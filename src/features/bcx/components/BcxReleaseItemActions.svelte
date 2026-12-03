@@ -34,4 +34,4 @@ let releaseYear = $derived(
 );
 </script>
 
-<BcxPreviewItemActions url={createItemUrl(item.href ?? item.id)} {name} kind="release" copyValue={name} releaseArtist={information.artist} releaseDate={information.date} releaseTitle={information.title} {releaseYear} previewItem={item} iconOnly {toolbar} {additionalCopyItems} filterOptions={onFilter ? [...getReleaseArtistNames(information).map((artist) => ({ label: `Artist: ${artist}`, query: artist })), ...getReleaseFilterOptions(information, item.price)] : []} {onFilter} {onPreview} />
+<BcxPreviewItemActions url={createItemUrl(item.href ?? item.id)} {name} kind="release" copyValue={name} releaseArtist={information.artist} releaseDate={information.date} releaseTitle={information.title} {releaseYear} previewItem={item} iconOnly {toolbar} menuIcon={toolbar ? 'chevron' : 'ellipsis'} {additionalCopyItems} filterOptions={onFilter ? [...getReleaseArtistNames(information).map((artist) => ({ label: `Artist: ${artist}`, query: artist })), ...getReleaseFilterOptions(information, item.price)] : []} {onFilter} {onPreview} />

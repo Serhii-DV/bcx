@@ -45,7 +45,9 @@ let {
   releaseYear,
   additionalCopyItems = [],
   previewItem,
+  openAsPrimary = false,
   iconOnly = false,
+  menuIcon = 'ellipsis',
   toolbar = false,
   menuLabel,
   filterOptions = [],
@@ -64,7 +66,9 @@ let {
   releaseYear?: number;
   additionalCopyItems?: CopyItem[];
   previewItem?: TreeItem;
+  openAsPrimary?: boolean;
   iconOnly?: boolean;
+  menuIcon?: 'ellipsis' | 'chevron';
   toolbar?: boolean;
   menuLabel?: string;
   filterOptions?: ReleaseFilterOption[];
@@ -72,6 +76,8 @@ let {
   onFilter?: (query: string) => void;
 } = $props();
 const preview = getItemPreviewContext();
+const canOpen = $derived(!!preview?.open && !!previewItem);
+const splitActions = $derived(openAsPrimary && canOpen);
 let menuTrigger = $state<HTMLButtonElement>();
 let container = $state<HTMLDivElement>();
 let failedImage = $state<string>();
@@ -213,6 +219,10 @@ function showItemPreview() {
   else preview?.show(previewItem);
 }
 
+function openItem() {
+  if (previewItem) preview?.open?.(previewItem);
+}
+
 async function copy(value: string) {
   clearTimeout(feedbackTimer);
   copied = false;
@@ -254,22 +264,33 @@ async function copy(value: string) {
   {/if}
 {/snippet}
 
-<div bind:this={container} class="preview-item-actions" class:toolbar class:named-title={!toolbar && kind === 'band'}>
+{#snippet itemIdentity()}
+  {#if copied}
+    <Check size={toolbar ? 16 : 14} class="shrink-0 text-emerald-300" aria-hidden="true" />
+  {:else if image && image !== failedImage}
+    <img src={image} alt="" class="item-image" onerror={() => { failedImage = image; }} />
+  {:else if kind === 'band' || toolbar}
+    <Disc size={toolbar ? 16 : 14} class="shrink-0" aria-hidden="true" />
+  {/if}
+  <span class="item-name">{menuLabel ?? (toolbar ? toolbarLabel : name)}</span>
+{/snippet}
+
+<div bind:this={container} class="preview-item-actions" class:toolbar class:split-actions={splitActions} class:named-title={!toolbar && kind === 'band'} role={splitActions ? 'group' : undefined} aria-label={splitActions ? actionTitle : undefined}>
+  {#if splitActions}
+    <button type="button" class="bcx-section-tab split-primary" aria-label={`Open ${name} in side panel`} title={`Open ${name} in side panel`} onclick={openItem}>
+      {@render itemIdentity()}
+    </button>
+  {/if}
   <DropdownMenu.Root>
     <DropdownMenu.Trigger class={iconOnly && !toolbar ? 'item-button item-menu-trigger' : 'bcx-section-tab'} aria-label={actionTitle} title={`${actionTitle}\n${copyValue}${pageUrl ? `\n${pageUrl}` : ''}`} onclick={(event) => { if (iconOnly) event.stopPropagation(); }} onkeydown={(event) => { if (iconOnly) event.stopPropagation(); }} ondblclick={(event) => { if (iconOnly) event.stopPropagation(); }}>
       {#snippet child({ props })}
-        <button {...props} bind:this={menuTrigger} type="button">
-          {#if iconOnly}
+        <button {...props} class:split-menu-trigger={splitActions} bind:this={menuTrigger} type="button">
+          {#if splitActions || (iconOnly && menuIcon === 'chevron')}
+            <ChevronDown size={14} class="shrink-0" aria-hidden="true" />
+          {:else if iconOnly}
             <Ellipsis size={16} class="shrink-0" aria-hidden="true" />
-          {:else if copied}
-            <Check size={toolbar ? 16 : 14} class="shrink-0 text-emerald-300" aria-hidden="true" />
-          {:else if image && image !== failedImage}
-            <img src={image} alt="" class="item-image" onerror={() => { failedImage = image; }} />
-          {:else if kind === 'band' || toolbar}
-            <Disc size={toolbar ? 16 : 14} class="shrink-0" aria-hidden="true" />
-          {/if}
-          {#if !iconOnly}
-            <span class="item-name">{menuLabel ?? (toolbar ? toolbarLabel : name)}</span>
+          {:else}
+            {@render itemIdentity()}
             <ChevronDown size={14} class="shrink-0" aria-hidden="true" />
           {/if}
         </button>
@@ -295,8 +316,8 @@ async function copy(value: string) {
             <span>{previewLabel}</span>
           </DropdownMenu.Item>
         {/if}
-        {#if preview?.open && previewItem}
-          <DropdownMenu.Item class="preview-item-menu-action" onSelect={() => { if (previewItem) preview.open?.(previewItem); }}>
+        {#if canOpen}
+          <DropdownMenu.Item class="preview-item-menu-action" onSelect={openItem}>
             <PanelTop size={14} class="shrink-0" aria-hidden="true" />
             <span>Open in side panel</span>
           </DropdownMenu.Item>
@@ -342,6 +363,10 @@ async function copy(value: string) {
 <style>
 .preview-item-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem; min-width: 0; max-width: 100%; }
 .toolbar { display: contents; }
+.split-actions { display: flex; flex-wrap: nowrap; flex: 1 1 auto; align-items: stretch; gap: 0; }
+:global(.bcx-section-tabs.compact) .split-actions { min-height: 32px; }
+.split-actions .split-primary { flex: 1 1 auto; }
+.split-actions .split-menu-trigger { flex: 0 0 32px; justify-content: center; }
 .named-title :global(.bcx-section-tab) { max-width: 100%; }
 .named-title .item-name { overflow: visible; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .item-menu-trigger { display: inline-flex; align-items: center; justify-content: center; padding: 4px; border: 0; border-radius: 4px; background: transparent; color: #d1d5db; cursor: pointer; }

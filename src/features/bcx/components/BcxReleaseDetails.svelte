@@ -247,17 +247,20 @@ let dates = $derived(
 );
 </script>
 
-{#snippet releaseActions()}
+{#snippet parentActions()}
   {#if bandLinks.parent}
     {@const parent = bandLinks.parent}
     <div class="release-parent-actions">
       {#if bandLinks.publisher?.url.hasSameHostname(parent.url)}
-        <BcxPreviewItemActions url={parent.url} image={parent.image} name={parent.name} menuLabel={parent.name} kind="label" copyValue={parent.name} copyLabelHashtag previewItem={bandPreviewItem(parent)} toolbar />
+        <BcxPreviewItemActions url={parent.url} image={parent.image} name={parent.name} menuLabel={parent.name} kind="label" copyValue={parent.name} copyLabelHashtag previewItem={bandPreviewItem(parent)} toolbar openAsPrimary />
       {:else}
-        <BcxBandActions item={bandPreviewItem(parent)} menuLabel={parent.name} toolbar />
+        <BcxBandActions item={bandPreviewItem(parent)} menuLabel={parent.name} toolbar openAsPrimary />
       {/if}
     </div>
   {/if}
+{/snippet}
+
+{#snippet releaseActions()}
   <BcxReleaseItemActions {item} {information} {onPreview} toolbar {additionalCopyItems} />
 {/snippet}
 
@@ -343,7 +346,7 @@ let dates = $derived(
   {#if loading}<p class="release-status" role="status">Loading release details…</p>{/if}
   {#if error}<p class="band-links-error" role="alert">{error}</p>{/if}
   <div class="release-preview-tabs">
-    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title } }} navigationActions={releaseActions} responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
+    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title, keepLabelAndCount: true, menu: releaseActions } }} navigationActions={bandLinks.parent ? parentActions : undefined} navigationActionsAfterFirstTab responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
   </div>
 {/snippet}
 
@@ -362,7 +365,10 @@ let dates = $derived(
 .release-trailing-actions { display: flex; flex-shrink: 0; margin-left: auto; }
 .release-details { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow: hidden; }
 .release-preview-tabs { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow: hidden; }
-.release-preview-tabs :global(.bcx-section-tabs:not(.vertical) .bcx-navigation-actions) { flex-wrap: nowrap; max-width: 60%; }
+.release-preview-tabs :global(.bcx-section-tabs.compact:not(.vertical) .bcx-visible-tabs) { flex-wrap: wrap; }
+.release-preview-tabs :global(.bcx-section-tabs.compact:not(.vertical) .bcx-tab-menu-group) { flex: 1 1 6rem; }
+.release-preview-tabs :global(.bcx-section-tabs:not(.vertical) .bcx-navigation-actions) { flex-wrap: nowrap; max-width: 45%; }
+.release-preview-tabs :global(.bcx-section-tabs.vertical .bcx-navigation-actions) { margin-top: 0; }
 .release-parent-actions { display: flex; min-width: 0; }
 :global(.bcx-section-tabs.vertical) .release-parent-actions { display: block; width: 100%; }
 .release-parent-actions :global(.bcx-section-tab) { max-width: 100%; }

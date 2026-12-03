@@ -8,12 +8,14 @@ let {
   bandUrl,
   toolbar = false,
   menuLabel,
+  openAsPrimary = false,
   onPreview,
 }: {
   item: TreeItem;
   bandUrl?: string;
   toolbar?: boolean;
   menuLabel?: string;
+  openAsPrimary?: boolean;
   onPreview?: (item: TreeItem, trigger: HTMLElement) => void;
 } = $props();
 const profile = $derived(item.bandPreview ?? item.aboutProfile);
@@ -38,4 +40,4 @@ const previewItem = $derived.by(() => {
 });
 </script>
 
-<BcxPreviewItemActions url={pageUrl} image={profile?.image ?? item.image} name={bandName} kind="band" copyValue={bandName} {previewItem} {toolbar} {menuLabel} {onPreview} iconOnly={!menuLabel} copyLabelHashtag />
+<BcxPreviewItemActions url={pageUrl} image={profile?.image ?? item.image} name={bandName} kind="band" copyValue={bandName} {previewItem} {toolbar} {menuLabel} {openAsPrimary} {onPreview} iconOnly={!menuLabel} copyLabelHashtag />

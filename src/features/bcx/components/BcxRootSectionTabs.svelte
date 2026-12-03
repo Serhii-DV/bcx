@@ -32,9 +32,10 @@ import {
 
 type SectionTab = Omit<SectionNavigationItem, 'contentId'> & {
   keepLabelAndCount?: boolean;
+  menu?: Snippet;
 };
 type SectionTabOverride = Partial<
-  Pick<SectionTab, 'label' | 'image' | 'count' | 'keepLabelAndCount'>
+  Pick<SectionTab, 'label' | 'image' | 'count' | 'keepLabelAndCount' | 'menu'>
 >;
 
 const artistSortOptions = createCatalogGroupSortOptions('artists');
@@ -115,6 +116,7 @@ let {
   actions,
   leadingActions,
   navigationActions,
+  navigationActionsAfterFirstTab = false,
   heading,
   responsiveSidebar = false,
   compactWhenOverflowing = false,
@@ -141,6 +143,7 @@ let {
   actions?: Snippet;
   leadingActions?: Snippet;
   navigationActions?: Snippet;
+  navigationActionsAfterFirstTab?: boolean;
   heading?: Snippet;
   responsiveSidebar?: boolean;
   compactWhenOverflowing?: boolean;
@@ -342,6 +345,7 @@ const localNavigationTabs = $derived(
         title: item.title,
         contentId: item.contentId,
         keepLabelAndCount: item.keepLabelAndCount,
+        menu: item.menu,
         keepLabelWhenCompact: navigationInToolbar && index < 3,
         compactLabel:
           navigationInToolbar && item.label === 'By Release Year'
@@ -517,7 +521,7 @@ $effect(() => {
     {/if}
     {#if navigationInToolbar}
       <div class="bcx-root-section-navigation">
-        <BcxSectionTabs tabs={localNavigationTabs} value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} onValueChange={selectSidebarRoot} {compactWhenOverflowing} hideCountsWhenOverflowing={true} vertical={orientation === 'vertical'} />
+        <BcxSectionTabs tabs={localNavigationTabs} value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} {navigationActionsAfterFirstTab} onValueChange={selectSidebarRoot} {compactWhenOverflowing} hideCountsWhenOverflowing={true} vertical={orientation === 'vertical'} />
       </div>
     {:else if actions}
       <BcxSectionTabs tabs={[]} value="" {label} {actions} />
@@ -530,7 +534,7 @@ $effect(() => {
   </div>
 {:else if tabs.length}
   <Tabs.Root bind:ref={container} bind:value={selectedRoot} {orientation} class="bcx-panel-body bcx-root-sections">
-    <BcxSectionTabs tabs={localNavigationTabs} bind:value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} {compactWhenOverflowing} vertical={orientation === 'vertical'} />
+    <BcxSectionTabs tabs={localNavigationTabs} bind:value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} {navigationActionsAfterFirstTab} {compactWhenOverflowing} vertical={orientation === 'vertical'} />
     {#each tabs as tab (tab.id)}
       <Tabs.Content value={tab.id} class="bcx-tab-content">{@render rootContent(tab.id)}</Tabs.Content>
     {/each}
