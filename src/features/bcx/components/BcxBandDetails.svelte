@@ -100,7 +100,7 @@ let catalogYears = $derived(
 {/snippet}
 
 {#snippet bandToolbar()}
-  <BcxBandActions {about} {bandUrl} />
+  <BcxBandActions item={about} {bandUrl} toolbar />
 {/snippet}
 
 <BcxItemDetailsLayout

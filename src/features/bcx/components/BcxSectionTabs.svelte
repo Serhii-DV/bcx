@@ -14,12 +14,14 @@ interface SectionTab {
   title?: string;
   contentId?: string;
   keepLabelWhenCompact?: boolean;
+  keepLabelAndCount?: boolean;
   compactLabel?: string;
   sortOptions?: SectionNavigationItem['sortOptions'];
   sortValue?: string;
   sortLabel?: string;
   onSortChange?: (id: string) => void;
   onClose?: () => void;
+  menu?: Snippet;
 }
 
 let {
@@ -29,6 +31,7 @@ let {
   actions,
   leadingActions,
   navigationActions,
+  navigationActionsAfterFirstTab = false,
   onValueChange,
   wrapActions = false,
   vertical = false,
@@ -41,6 +44,7 @@ let {
   actions?: Snippet;
   leadingActions?: Snippet;
   navigationActions?: Snippet;
+  navigationActionsAfterFirstTab?: boolean;
   onValueChange?: (id: string) => void;
   wrapActions?: boolean;
   vertical?: boolean;
@@ -116,7 +120,11 @@ $effect(() => {
         ? currentActions.getBoundingClientRect().width + 4
         : 0);
     const labelledIds = getVisibleSectionTabIds(
-      currentTabs.map((tab, index) => ({ ...tab, width: widths[index] ?? 0 })),
+      currentTabs.map((tab, index) => ({
+        id: tab.id,
+        width: widths[index] ?? 0,
+        keepVisible: !!tab.menu,
+      })),
       activeId,
       availableWidth,
       moreMeasurement.getBoundingClientRect().width,
@@ -159,8 +167,9 @@ $effect(() => {
     );
     visibleIds = getVisibleSectionTabIds(
       currentTabs.map((tab, index) => ({
-        ...tab,
+        id: tab.id,
         width: iconWidths[index] ?? 0,
+        keepVisible: !!tab.menu,
       })),
       activeId,
       availableWidth,
@@ -232,12 +241,59 @@ async function handleCloseAutoFocus(event: Event) {
   {:else if tab.image}
     <img src={tab.image} alt="" class="bcx-tab-image shrink-0 rounded-sm object-cover" />
   {/if}
-  <span class="bcx-tab-label" class:keep-label={tab.keepLabelWhenCompact}>{useCompactLabel ? (tab.compactLabel ?? tabLabelText(tab)) : tabLabelText(tab)}</span>
+  <span class="bcx-tab-label" class:keep-label={tab.keepLabelWhenCompact || tab.keepLabelAndCount} class:keep-label-and-count={tab.keepLabelAndCount}>{useCompactLabel ? (tab.compactLabel ?? tabLabelText(tab)) : tabLabelText(tab)}</span>
   {@render countBadge(tab.count)}
 {/snippet}
 
+{#snippet tabButton(tab: SectionTab)}
+  {#if compactWhenOverflowing || onValueChange}
+    <Tooltip.Root disabled={!compact} ignoreNonKeyboardFocus>
+      <Tooltip.Trigger>
+        {#snippet child({ props })}
+          {#if onValueChange}
+            <button {...props} type="button" class="bcx-section-tab" aria-label={tabAccessibleLabel(tab)} aria-pressed={value === tab.id} aria-controls={tab.contentId} data-state={value === tab.id ? 'active' : 'inactive'} title={compact ? undefined : tabTitle(tab)} onclick={(event) => { if (typeof props.onclick === 'function') props.onclick(event); onValueChange?.(tab.id); }}>
+              {@render tabLabel(tab, compact)}
+            </button>
+          {:else}
+            <Tabs.Trigger {...props} value={tab.id} class="bcx-section-tab" aria-label={tabAccessibleLabel(tab)} title={compact ? undefined : tabTitle(tab)}>
+              {@render tabLabel(tab, compact)}
+            </Tabs.Trigger>
+          {/if}
+        {/snippet}
+      </Tooltip.Trigger>
+      <Tooltip.Portal to={bar?.closest('.bcx-side-panel-shell') ?? undefined}>
+        <Tooltip.Content class="sidebar-tooltip" side="bottom" align="start" sideOffset={8} collisionPadding={8} strategy="fixed">
+          <div class="bcx-tooltip-heading"><strong>{tabLabelText(tab)}</strong>{@render countBadge(tab.count)}</div>
+          {#if tab.title}<p>{tab.title}</p>{/if}
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  {:else}
+    <Tabs.Trigger value={tab.id} class="bcx-section-tab" aria-label={tabAccessibleLabel(tab)} title={tabTitle(tab)}>
+      {@render tabLabel(tab, compact)}
+    </Tabs.Trigger>
+  {/if}
+{/snippet}
+
+{#snippet tabMeasurement(tab: SectionTab, useCompactLabel = false)}
+  {#if tab.menu}
+    <span class="bcx-tab-menu-group">
+      <span class="bcx-section-tab">{@render tabLabel(tab, useCompactLabel)}</span>
+      <span class="bcx-tab-menu"></span>
+    </span>
+  {:else}
+    <span class="bcx-section-tab">{@render tabLabel(tab, useCompactLabel)}</span>
+  {/if}
+{/snippet}
+
+{#snippet pageActions()}
+  {#if navigationActions}
+    <div bind:this={navigationActionsElement} class="bcx-navigation-actions" role="group" aria-label="Page actions">{@render navigationActions()}</div>
+  {/if}
+{/snippet}
+
 {#snippet navigationButtons()}
-    {#each visibleTabs as tab (tab.id)}
+    {#each visibleTabs as tab, index (tab.id)}
       {#if tab.sortOptions}
         <div class="bcx-sort-tab-group">
           <Tabs.Trigger value={tab.onSortChange ? tab.id : selectedSortOption(tab)?.id ?? tab.id} class="bcx-section-tab" aria-label={tabAccessibleLabel(tab)} title={tabTitle(tab)}>
@@ -266,37 +322,17 @@ async function handleCloseAutoFocus(event: Event) {
           </Tabs.Trigger>
           <button type="button" class="bcx-section-tab bcx-tab-close" aria-label={`Close ${tab.label}`} title={`Close ${tab.label}`} tabindex={value === tab.id ? 0 : -1} onclick={() => tab.onClose?.()}><X size={14} aria-hidden="true" /></button>
         </div>
-      {:else if compactWhenOverflowing || onValueChange}
-        <Tooltip.Root disabled={!compact} ignoreNonKeyboardFocus>
-          <Tooltip.Trigger>
-            {#snippet child({ props })}
-              {#if onValueChange}
-                <button {...props} type="button" class="bcx-section-tab" aria-label={tabAccessibleLabel(tab)} aria-pressed={value === tab.id} aria-controls={tab.contentId} data-state={value === tab.id ? 'active' : 'inactive'} title={compact ? undefined : tabTitle(tab)} onclick={(event) => { if (typeof props.onclick === 'function') props.onclick(event); onValueChange?.(tab.id); }}>
-                  {@render tabLabel(tab, compact)}
-                </button>
-              {:else}
-              <Tabs.Trigger {...props} value={tab.id} class="bcx-section-tab" aria-label={tabAccessibleLabel(tab)} title={compact ? undefined : tabTitle(tab)}>
-                {@render tabLabel(tab, compact)}
-              </Tabs.Trigger>
-              {/if}
-            {/snippet}
-          </Tooltip.Trigger>
-          <Tooltip.Portal to={bar?.closest('.bcx-side-panel-shell') ?? undefined}>
-            <Tooltip.Content class="sidebar-tooltip" side="bottom" align="start" sideOffset={8} collisionPadding={8} strategy="fixed">
-              <div class="bcx-tooltip-heading"><strong>{tabLabelText(tab)}</strong>{@render countBadge(tab.count)}</div>
-              {#if tab.title}<p>{tab.title}</p>{/if}
-            </Tooltip.Content>
-          </Tooltip.Portal>
-        </Tooltip.Root>
+      {:else if tab.menu}
+        <div class="bcx-tab-menu-group">
+          {@render tabButton(tab)}
+          <div class="bcx-tab-menu">{@render tab.menu()}</div>
+        </div>
       {:else}
-        <Tabs.Trigger value={tab.id} class="bcx-section-tab" aria-label={tabAccessibleLabel(tab)} title={tabTitle(tab)}>
-          {@render tabLabel(tab, compact)}
-        </Tabs.Trigger>
+        {@render tabButton(tab)}
       {/if}
+      {#if navigationActionsAfterFirstTab && index === 0}{@render pageActions()}{/if}
     {/each}
-    {#if navigationActions}
-      <div bind:this={navigationActionsElement} class="bcx-navigation-actions" role="group" aria-label="Page actions">{@render navigationActions()}</div>
-    {/if}
+    {#if !navigationActionsAfterFirstTab || !visibleTabs.length}{@render pageActions()}{/if}
 {/snippet}
 
 <div bind:this={bar} class="bcx-section-tabs" class:vertical class:compact class:icon-only={iconOnly} class:hide-counts={hideCounts} class:action-navigation={!!onValueChange} class:has-navigation-actions={!!navigationActions} class:wrap-actions={wrapActions} class:actions-only={!tabs.length} role={tabs.length ? undefined : 'group'} aria-label={tabs.length ? undefined : label}>
@@ -358,20 +394,20 @@ async function handleCloseAutoFocus(event: Event) {
             <span class="bcx-section-tab bcx-tab-close"><X size={14} /></span>
           </span>
         {:else}
-          <span class="bcx-section-tab">{@render tabLabel(tab)}</span>
+          {@render tabMeasurement(tab)}
         {/if}
       {/each}
     </div>
     {#if compactWhenOverflowing}
       <div bind:this={iconMeasurements} class="bcx-tab-measurement-list bcx-tab-icon-measurements">
         {#each tabs as tab (tab.id)}
-          <span class="bcx-section-tab">{@render tabLabel(tab, true)}</span>
+          {@render tabMeasurement(tab, true)}
         {/each}
       </div>
       {#if hideCountsWhenOverflowing}
         <div bind:this={iconCountMeasurements} class="bcx-tab-measurement-list bcx-tab-icon-measurements bcx-tab-icon-count-measurements">
           {#each tabs as tab (tab.id)}
-            <span class="bcx-section-tab">{@render tabLabel(tab, true)}</span>
+            {@render tabMeasurement(tab, true)}
           {/each}
         </div>
       {/if}
@@ -435,12 +471,13 @@ async function handleCloseAutoFocus(event: Event) {
   .bcx-section-count { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box; min-width: 20px; padding: 0 6px; color: #e5e7eb; font-size: 11px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
   .bcx-tooltip-heading { display: flex; align-items: flex-start; gap: 8px; }
   .bcx-tooltip-heading strong { flex: 1; min-width: 0; }
-  .hide-counts :global(.bcx-visible-tabs .bcx-section-count) { display: none; }
+  .hide-counts :global(.bcx-visible-tabs .bcx-section-tab:not(:has(.keep-label-and-count)) > .bcx-section-count) { display: none; }
   .bcx-tab-icon-count-measurements .bcx-tab-label,
-  .icon-only :global(.bcx-visible-tabs .bcx-tab-label),
+  .icon-only :global(.bcx-visible-tabs .bcx-tab-label:not(.keep-label-and-count)),
   .compact :global(.bcx-visible-tabs .bcx-tab-label:not(.keep-label)),
   .bcx-tab-icon-measurements .bcx-tab-label:not(.keep-label) { display: none; }
   .compact :global(.bcx-visible-tabs > .bcx-section-tab),
+  .compact .bcx-tab-menu-group :global(.bcx-section-tab),
   .bcx-tab-icon-measurements :global(.bcx-section-tab) {
     box-sizing: border-box;
     flex: 0 0 auto;
@@ -449,6 +486,19 @@ async function handleCloseAutoFocus(event: Event) {
     min-height: 32px;
     padding: 8px;
   }
+  .compact :global(.bcx-visible-tabs > .bcx-section-tab:has(.keep-label-and-count)) {
+    flex: 1 1 0%;
+    justify-content: flex-start;
+    min-width: min(100%, 6rem);
+  }
+  .compact .bcx-tab-menu-group > :global(.bcx-section-tab:has(.keep-label-and-count)) {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    min-width: 4rem;
+    padding-block: 4px;
+  }
+  .compact.action-navigation .bcx-tab-menu-group { flex: 1 1 8rem; }
+  .compact.action-navigation .bcx-tab-menu-group > :global(.bcx-section-tab:has(.keep-label-and-count)) { min-width: 6rem; }
   :global(.bcx-section-tab:hover),
   :global(.bcx-section-tab[data-state='active']),
   :global(.bcx-section-menu-item[data-highlighted]) {
@@ -466,13 +516,17 @@ async function handleCloseAutoFocus(event: Event) {
     flex: 0 0 32px;
     justify-content: center;
   }
-  .bcx-sort-tab-group {
+  .bcx-sort-tab-group,
+  .bcx-tab-menu-group {
     display: inline-flex;
     min-width: 0;
     max-width: 100%;
     flex: 0 1 auto;
-    gap: 2px;
   }
+  .bcx-sort-tab-group { gap: 2px; }
+  .bcx-tab-menu { display: flex; flex: 0 0 32px; width: 32px; align-items: stretch; }
+  .bcx-tab-menu :global(.bcx-section-tab) { width: 100%; justify-content: center; }
+  .vertical .bcx-tab-menu-group > :global(.bcx-section-tab) { flex: 1 1 auto; }
   .bcx-closable-tab-group {
     display: inline-flex;
     min-width: 0;

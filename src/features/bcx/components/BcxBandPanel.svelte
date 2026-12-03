@@ -9,7 +9,6 @@ import type { Snippet } from 'svelte';
 import BcxBandActions from './BcxBandActions.svelte';
 import BcxBandDetails from './BcxBandDetails.svelte';
 import BcxFilteredCatalog from './BcxFilteredCatalog.svelte';
-import BcxPanelHeading from './BcxPanelHeading.svelte';
 import { bandReleaseFilterCategories } from './catalogFilters';
 
 let {
@@ -35,21 +34,6 @@ let {
   leadingActions?: Snippet;
   trailingActions?: Snippet;
 } = $props();
-let panel = $state<HTMLDivElement>();
-let compactActions = $state(false);
-
-$effect(() => {
-  const element = panel;
-  if (!element) return;
-  const measure = () => {
-    compactActions = element.clientWidth < 640;
-  };
-  const observer = new ResizeObserver(measure);
-  observer.observe(element);
-  measure();
-  return () => observer.disconnect();
-});
-
 let bandAbout = $derived(
   about ?? treeData?.items.find((item) => item.aboutProfile),
 );
@@ -58,8 +42,8 @@ const releases = $derived(
   treeData?.items.find((item) => item.label === 'Releases'),
 );
 const releasesPath = $derived(releases?.path ?? 'band-releases');
-const hasReleases = $derived(
-  (releases?.childrenCount ?? releases?.children?.length ?? 0) > 0,
+const releaseCount = $derived(
+  releases?.childrenCount ?? releases?.children?.length ?? 0,
 );
 let catalog = $derived.by(() => {
   const roots = treeData?.items.filter((item) => !item.aboutProfile) ?? [];
@@ -92,7 +76,7 @@ let catalog = $derived.by(() => {
           ]
         : []),
       ...roots.map((item) =>
-        item === releases && !hasReleases ? emptyReleases : item,
+        item === releases && !releaseCount ? emptyReleases : item,
       ),
       ...(!releases ? [emptyReleases] : []),
     ],
@@ -106,15 +90,34 @@ let catalog = $derived.by(() => {
 {/snippet}
 
 {#snippet bandActions()}
-  {#if bandAbout}<BcxBandActions about={bandAbout} {bandUrl} iconOnly={compactActions} />{/if}
+  {#if bandAbout}<BcxBandActions item={bandAbout} {bandUrl} toolbar menuIcon="chevron" />{/if}
 {/snippet}
 
-{#snippet panelHeading()}
-  <BcxPanelHeading label={bandAbout?.aboutProfile?.name ?? 'Band'} image={bandAbout?.aboutProfile?.image ?? ICON_DISC} inline {leadingActions} {trailingActions} />
-{/snippet}
-
-<div bind:this={panel} class="band-panel">
-  <BcxFilteredCatalog treeData={catalog} categories={bandReleaseFilterCategories} catalogIdentity={bandIdentity} label="Band catalog sections" defaultRootPath={releasesPath} {initialSelectedHref} {aboutContent} heading={panelHeading} navigationInToolbar {navigationInFilter} navigationActions={bandAbout ? bandActions : undefined} compactWhenOverflowing countBadges />
+<div class="band-panel">
+  <BcxFilteredCatalog
+    treeData={catalog}
+    categories={bandReleaseFilterCategories}
+    catalogIdentity={bandIdentity}
+    label="Band catalog sections"
+    defaultRootPath={releasesPath}
+    sectionTabOverrides={{
+      [releasesPath]: {
+        label: bandAbout?.aboutProfile?.name ?? 'Band',
+        image: bandAbout?.aboutProfile?.image ?? ICON_DISC,
+        count: loading || error ? undefined : releaseCount,
+        keepLabelAndCount: true,
+        menu: bandAbout ? bandActions : undefined,
+      },
+    }}
+    {initialSelectedHref}
+    {aboutContent}
+    {leadingActions}
+    actions={trailingActions}
+    navigationInToolbar
+    {navigationInFilter}
+    compactWhenOverflowing
+    countBadges
+  />
 </div>
 
 <style>

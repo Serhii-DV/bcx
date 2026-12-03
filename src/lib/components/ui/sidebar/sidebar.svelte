@@ -6,18 +6,20 @@ import { useSidebar } from './context.svelte.js';
 let {
   ref = $bindable(null),
   collapsible = 'icon',
+  overlay,
   class: className,
   children,
   ...restProps
 }: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
   collapsible?: 'icon' | 'none';
+  overlay?: boolean;
 } = $props();
 
 const sidebar = useSidebar();
 const expanded = $derived(collapsible === 'none' || sidebar.open);
 </script>
 
-<div bind:this={ref} data-slot="sidebar" data-state={expanded ? 'expanded' : 'collapsed'} data-collapsible={expanded ? '' : 'icon'} data-overlay={sidebar.overlay && expanded} class={cn('sidebar', className)} {...restProps}>
+<div bind:this={ref} data-slot="sidebar" data-state={expanded ? 'expanded' : 'collapsed'} data-collapsible={expanded ? '' : 'icon'} data-overlay={(overlay ?? sidebar.overlay) && expanded} class={cn('sidebar', className)} {...restProps}>
   <div data-slot="sidebar-container" class="sidebar-container">
     {@render children?.()}
   </div>

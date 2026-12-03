@@ -6,11 +6,11 @@
 
 - The Filters pane shares its open or closed state across Band Releases, Band previews, Wishlist, Collection, and Following Bands. A Filter settings icon reveals the filter-value search, Single or Multiple choice, and category sorting while keeping the values visible.
 
-- The Side Panel’s Release Calendar sits directly below History and shows upcoming releases and the last 30 days of releases from the saved music library, with exact dates and release previews. Its Dashboard widget sits above Recently visited and switches between the next three scheduled releases and the three most recently released. The widget title opens the full calendar.
+- The Side Panel’s Release Calendar sits directly below History and shows upcoming releases and the last 30 days of releases from the saved music library, with exact dates and release previews. The first navigation button shows the calendar icon, name, and upcoming release count and opens the upcoming list. Its Dashboard widget sits above Recently visited and switches between the next three scheduled releases and the three most recently released. The widget title opens the full calendar.
 
 - The Release Copy menu can copy a Telegram-ready artist hashtag and the label or Bandcamp band page name.
 
-- The Release preview’s Label menu and the Band preview’s Copy menu can copy a Telegram-ready label hashtag.
+- The Release preview’s Label menu and the shared Band actions menu can copy a Telegram-ready label hashtag.
 
 - The Artists tab in the main Release panel and Release Preview shows a filterable, sortable artist list beside the selected artist’s profile and related saved releases. Select an artist with a click or Enter.
 
@@ -18,7 +18,11 @@
 
 - The Releases subpanel in Collection and Wishlist now includes Artists, By Release Year, By Year Added, and By Prices in its Filters pane. Search and sort filter values, select one in Single mode, or combine them in Multiple mode. By Year Added includes an Unknown year option for releases without a saved date. Collection filters also match releases beyond the currently loaded page.
 
-- In the Band panel and Band preview, the Releases Filters pane stays open or closed when switching bands. Filters uses icon tabs for artists, release years, tags, and prices, with each tab’s available value count in its title. Each category keeps its own sort order. Single is the default for choosing one filter value. Switch to Multiple to combine values. The subpanel navigation sits to the right of the band name and image, with Releases first and About second with an info icon. Releases opens by default, with search and sort in the catalog. When the Releases toolbar is narrow, Filters and Sort switch to icon buttons beside the search field. Narrow panels also use compact action icons.
+- Wishlist, Collection, Following Bands, and Following Genres show the panel icon, name, and saved item count in the first navigation button, which opens the main list.
+
+- The first History navigation button shows the history icon, name, and total number of unique Bandcamp pages in History and opens the full list.
+
+- In the Band panel and Band preview, the Releases Filters pane stays open or closed when switching bands. Filters uses icon tabs for artists, release years, tags, and prices, with each tab’s available value count in its title. Each category keeps its own sort order. Single is the default for choosing one filter value. Switch to Multiple to combine values. The first navigation button shows the band artwork, name, and saved release count and opens Releases. A down chevron beside that button opens the Band actions menu used in History. About follows with an info icon. Releases opens by default, with search and sort in the catalog. When the Releases toolbar is narrow, Filters and Sort switch to icon buttons beside the search field.
 
 - Band and release rows in the Tree Browser use one three-dot menu for Preview, Open in side panel, Pin or Unpin, and Open on Bandcamp, alongside existing copy, search, and applicable filter actions.
 
@@ -56,7 +60,7 @@
 
 - History, Wishlist, Collection, Following Bands, and Following Genres use direct view buttons in the actions toolbar instead of filter dropdowns, with icons, count badges, and an active view indicator. Shared navigation and action buttons use consistent 14px text, medium weight, and 20px line height across panels and page font sizes, matching History; count badges remain 11px and toolbar artwork stays 16px. At widths of 640px or more, navigation becomes a labelled vertical bar on the left, matching Band and Release panels. Release and band sorting stays in the filter toolbar; archive views remain directly accessible. Compact toolbars retain labels on the first three views while space allows and show the remaining views as icons, matching Band navigation. Compact release-year buttons use Years so Wishlist can retain its first three labels without the longer year title forcing an all-icon row; full labels remain in wider layouts and hover descriptions. Narrower toolbars switch all views to icons and hide counts when needed, preserving the selected view, shared search, pagination, and previews while resizing.
 
-- Release panels use the cover artwork and full artist–release title as their actions dropdown and omit the separate heading, retaining the parent Band/Label menu and the injected panel close control. Long release titles wrap in narrow toolbars. Band panels use an artwork dropdown labeled with the current artist name in a lighter actions toolbar without a separate heading; catalog navigation sits beneath it in narrow panels and becomes a vertical bar on the left at widths of 640px or more, retaining the active view, filters, sorting, and mounted content when resizing. Release Info uses a smaller responsive cover, a prominent release title with secondary artist text, and a compact year/type/track summary; the actions row has lighter styling than section navigation.
+- The Release panel and Release Preview keep the release title visible in the first tab at compact widths and pair it with a down chevron that opens the same actions menu used in History release rows. The menu retains the release copy formats, including artist hashtag and label or Bandcamp page name when available. The parent Band/Label split button follows Release Info, before Artists. Select the band or label name to open it in the side panel, or use the chevron for more actions. Credits appear in Release Info alongside the release notes. Release Info keeps its smaller responsive cover, prominent release title with secondary artist text, and compact year/type/track summary. Band catalog navigation becomes a vertical bar on the left at widths of 640px or more, retaining the active view, filters, sorting, and mounted content when resizing.
 
 - Band profiles use a smaller location line, keep the catalog year range beside the identity, and remove repeated album/artist totals. The About header places the band image to the left of the text at twice its previous default size, shrinking automatically in narrow panels. It includes the artist’s Bandcamp URL, which opens in the current browser tab, and shows the page creation date in bold with its relative age in parentheses, alongside release years and currency; the Details disclosure is removed. About, Releases, and Artists retain labels in compact Band navigation while space allows, then switch to icons with counts at smaller widths. The smallest widths hide navigation badges when icons with counts would wrap, keeping counts in accessible labels and hover/focus descriptions. Navigation measurements avoid reactive feedback loops, so badge visibility, labels, and the left-side layout update when resizing in either direction. Biography paragraphs use regular-weight text with more spacing; profile extraction preserves HTML line and paragraph breaks instead of joining adjacent text.
 
@@ -92,7 +96,7 @@
 
 - Restored the three-dot action button and keyboard focus styling on tree rows.
 
-- Main navigation starts expanded in panels at least 700px wide and collapsed in narrower panels. Narrow navigation still expands over the content on hover; resizing resets navigation to the appropriate default.
+- Main navigation starts expanded in panels at least 700px wide and collapsed in narrower panels. At any width, hovering over collapsed navigation expands it over the content without shifting the layout. Click the navigation toggle to keep it expanded. Resizing across the breakpoint restores the default for that width.
 
 - Band catalogs preserve the page order of albums and standalone tracks through scanning, IndexedDB storage, previews, and sorting. Stored band metadata uses only typed release references; the database is built from scratch without migration or compatibility reads for older band formats.
 

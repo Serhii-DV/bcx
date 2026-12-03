@@ -30,7 +30,13 @@ import {
   type SectionNavigationItem,
 } from './sectionNavigation';
 
-type SectionTab = Omit<SectionNavigationItem, 'contentId'>;
+type SectionTab = Omit<SectionNavigationItem, 'contentId'> & {
+  keepLabelAndCount?: boolean;
+  menu?: Snippet;
+};
+type SectionTabOverride = Partial<
+  Pick<SectionTab, 'label' | 'image' | 'count' | 'keepLabelAndCount' | 'menu'>
+>;
 
 const artistSortOptions = createCatalogGroupSortOptions('artists');
 
@@ -106,9 +112,11 @@ let {
   sortBands = false,
   aboutContent,
   sectionContent,
-  sectionLabels,
+  sectionTabOverrides,
   actions,
+  leadingActions,
   navigationActions,
+  navigationActionsAfterFirstTab = false,
   heading,
   responsiveSidebar = false,
   compactWhenOverflowing = false,
@@ -131,9 +139,11 @@ let {
   sortBands?: boolean;
   aboutContent?: Snippet<[TreeItem]>;
   sectionContent?: Snippet<[TreeItem]>;
-  sectionLabels?: Readonly<Record<string, string>>;
+  sectionTabOverrides?: Readonly<Record<string, SectionTabOverride>>;
   actions?: Snippet;
+  leadingActions?: Snippet;
   navigationActions?: Snippet;
+  navigationActionsAfterFirstTab?: boolean;
   heading?: Snippet;
   responsiveSidebar?: boolean;
   compactWhenOverflowing?: boolean;
@@ -141,6 +151,14 @@ let {
   navigationInFilter?: boolean;
   navigationInToolbar?: boolean;
 } = $props();
+
+function getSectionTabOverride(id: string, root?: TreeItem) {
+  return (
+    sectionTabOverrides?.[id] ??
+    (root?.pathKey ? sectionTabOverrides?.[root.pathKey] : undefined)
+  );
+}
+
 const contentId = $props.id();
 const toolbarSorting = $derived(navigationInFilter || navigationInToolbar);
 let container = $state<HTMLDivElement | null>(null);
@@ -191,7 +209,7 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
     const root = displayedTreeData.items.find((item) => item.path === tab.id);
     const rootLabel = root?.label;
     const description = rootLabel ? tabDescriptions[rootLabel] : undefined;
-    const sectionLabel = sectionLabels?.[root?.pathKey ?? tab.id];
+    const override = getSectionTabOverride(tab.id, root);
     const title =
       description?.title ??
       (rootLabel?.startsWith('About')
@@ -200,12 +218,11 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
     const labeledTab = {
       ...tab,
       image: tab.image ?? description?.image,
-      label:
-        sectionLabel ??
-        (description?.label
-          ? tab.label.replace(rootLabel ?? '', description.label)
-          : tab.label),
-      title: sectionLabel ? `${sectionLabel}\n${title}` : title,
+      label: description?.label
+        ? tab.label.replace(rootLabel ?? '', description.label)
+        : tab.label,
+      ...override,
+      title: override?.label ? `${override.label}\n${title}` : title,
     };
     if (isReleaseCatalog && rootLabel === 'Artists') {
       return {
@@ -279,6 +296,9 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
   }));
   const latest = sortRoots[0];
   const count = latest?.childrenCount ?? latest?.children?.length ?? 0;
+  const label =
+    getSectionTabOverride(sortOptions[0].id, latest)?.label ??
+    (count && !countBadges ? `Bands (${count})` : 'Bands');
   const sortIds = new Set(sortOptions.map((option) => option.id));
 
   return labeledTabs.flatMap((tab) =>
@@ -286,7 +306,7 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
       ? [
           {
             ...tab,
-            label: count && !countBadges ? `Bands (${count})` : 'Bands',
+            label,
             sortLabel: 'Sort followed bands',
             sortOptions,
           },
@@ -324,6 +344,8 @@ const localNavigationTabs = $derived(
         image: item.image,
         title: item.title,
         contentId: item.contentId,
+        keepLabelAndCount: item.keepLabelAndCount,
+        menu: item.menu,
         keepLabelWhenCompact: navigationInToolbar && index < 3,
         compactLabel:
           navigationInToolbar && item.label === 'By Release Year'
@@ -499,7 +521,7 @@ $effect(() => {
     {/if}
     {#if navigationInToolbar}
       <div class="bcx-root-section-navigation">
-        <BcxSectionTabs tabs={localNavigationTabs} value={selectedRoot} {label} {actions} {navigationActions} onValueChange={selectSidebarRoot} {compactWhenOverflowing} hideCountsWhenOverflowing={true} vertical={orientation === 'vertical'} />
+        <BcxSectionTabs tabs={localNavigationTabs} value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} {navigationActionsAfterFirstTab} onValueChange={selectSidebarRoot} {compactWhenOverflowing} hideCountsWhenOverflowing={true} vertical={orientation === 'vertical'} />
       </div>
     {:else if actions}
       <BcxSectionTabs tabs={[]} value="" {label} {actions} />
@@ -512,7 +534,7 @@ $effect(() => {
   </div>
 {:else if tabs.length}
   <Tabs.Root bind:ref={container} bind:value={selectedRoot} {orientation} class="bcx-panel-body bcx-root-sections">
-    <BcxSectionTabs tabs={localNavigationTabs} bind:value={selectedRoot} {label} {actions} {navigationActions} {compactWhenOverflowing} vertical={orientation === 'vertical'} />
+    <BcxSectionTabs tabs={localNavigationTabs} bind:value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} {navigationActionsAfterFirstTab} {compactWhenOverflowing} vertical={orientation === 'vertical'} />
     {#each tabs as tab (tab.id)}
       <Tabs.Content value={tab.id} class="bcx-tab-content">{@render rootContent(tab.id)}</Tabs.Content>
     {/each}

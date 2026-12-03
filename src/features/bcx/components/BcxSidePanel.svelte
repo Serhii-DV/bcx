@@ -260,6 +260,15 @@ function usesFilterNavigation(section: SidePanelSection): boolean {
   );
 }
 
+const primaryTabLabels: Readonly<Partial<Record<string, string>>> = {
+  history: 'All',
+  [RELEASE_CALENDAR_ID]: 'Upcoming',
+  wishlist: 'Releases',
+  collection: 'Releases',
+  'following-bands': 'Latest added',
+  'following-genres': 'All',
+};
+
 let sectionLoadingById: Record<string, boolean> = $state({});
 let sectionErrorById: Record<string, string> = $state({});
 let sectionRootPathById: Record<string, string | null> = $state({});
@@ -824,18 +833,46 @@ $effect(() => {
                     {/if}
                   {:else if sectionTreeDataById[section.id] || selectedSectionId === section.id}
                     {#if section.rootNavigation === 'tabs' && sectionTreeDataById[section.id]}
+                      {@const treeData = sectionTreeDataById[section.id]}
                       {@const dataset = section.fanSync?.dataset}
                       {@const sortBands = dataset === 'following-bands'}
+                      {@const primaryLabel = primaryTabLabels[dataset ?? section.id]}
+                      {@const primaryRoot = primaryLabel ? treeData.items.find((item) => item.label === primaryLabel) : undefined}
+                      {@const sectionTabOverrides = primaryRoot?.path ? {
+                        [primaryRoot.path]: {
+                          label: section.label,
+                          image: section.image,
+                          count: primaryRoot.childrenCount ?? primaryRoot.children?.length ?? 0,
+                          keepLabelAndCount: true,
+                        },
+                      } : undefined}
+                      {@const catalogNavigation = {
+                        heading: sectionTabOverrides || !usesToolbarNavigation(section) ? undefined : panelHeading,
+                        leadingActions: sectionTabOverrides && !browserPanel && !navigationExpanded ? closeAction : undefined,
+                        sectionTabOverrides,
+                      }}
                       {#if sortBands || dataset === 'wishlist' || dataset === 'collection'}
-                        <BcxFilteredCatalog treeData={sectionTreeDataById[section.id]} categories={sortBands ? followingBandFilterCategories : fanReleaseFilterCategories} {sortBands} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} heading={panelHeading} navigationInFilter navigationInToolbar compactWhenOverflowing countBadges responsiveSidebar />
+                        <BcxFilteredCatalog
+                          {treeData}
+                          categories={sortBands ? followingBandFilterCategories : fanReleaseFilterCategories}
+                          {sortBands}
+                          label={`${section.label} sections`}
+                          initialSelectedHref={section.initialSelectedHref}
+                          {...catalogNavigation}
+                          navigationInFilter
+                          navigationInToolbar
+                          compactWhenOverflowing
+                          countBadges
+                          responsiveSidebar
+                        />
                       {:else if section.fanSync || section.fanAccount || section.id === RELEASE_CALENDAR_ID}
-                        <BcxRootSectionTabs treeData={sectionTreeDataById[section.id]} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} heading={usesToolbarNavigation(section) ? panelHeading : undefined} navigationInFilter={usesFilterNavigation(section)} navigationInToolbar={usesToolbarNavigation(section)} compactWhenOverflowing={usesToolbarNavigation(section)} countBadges={usesToolbarNavigation(section)} responsiveSidebar={true} />
+                        <BcxRootSectionTabs {treeData} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} {...catalogNavigation} navigationInFilter={usesFilterNavigation(section)} navigationInToolbar={usesToolbarNavigation(section)} compactWhenOverflowing={usesToolbarNavigation(section)} countBadges={usesToolbarNavigation(section)} responsiveSidebar={true} />
                       {:else}
                       {#key sectionTreeDataById[section.id]}
                         {#if section.id.startsWith('band-')}
                           <BcxBandPanel treeData={sectionTreeDataById[section.id]} initialSelectedHref={section.initialSelectedHref} navigationInFilter={true} leadingActions={!browserPanel && !navigationExpanded ? closeAction : undefined} />
                         {:else}
-                          <BcxRootSectionTabs treeData={sectionTreeDataById[section.id]} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} heading={usesToolbarNavigation(section) ? panelHeading : undefined} navigationInFilter={usesFilterNavigation(section)} navigationInToolbar={usesToolbarNavigation(section)} compactWhenOverflowing={usesToolbarNavigation(section)} countBadges={usesToolbarNavigation(section)} responsiveSidebar={true} />
+                          <BcxRootSectionTabs {treeData} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} {...catalogNavigation} navigationInFilter={usesFilterNavigation(section)} navigationInToolbar={usesToolbarNavigation(section)} compactWhenOverflowing={usesToolbarNavigation(section)} countBadges={usesToolbarNavigation(section)} responsiveSidebar={true} />
                         {/if}
                       {/key}
                       {/if}
