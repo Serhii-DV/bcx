@@ -1,7 +1,9 @@
 <script lang="ts">
+import { SlidersHorizontal } from '@lucide/svelte';
 import { Tabs } from 'bits-ui';
 import type { TreeItem } from 'src/features/treeview/TreeItem';
 import { makeIcon } from 'src/features/treeview/utils/icon';
+import type { Snippet } from 'svelte';
 import BcxSectionSort from './BcxSectionSort.svelte';
 import BcxTreeFilterInput from './BcxTreeFilterInput.svelte';
 import BcxTreeItem from './BcxTreeItem.svelte';
@@ -48,6 +50,7 @@ const selectionModes = [
   { value: 'multiple', label: 'Multiple' },
 ] as const;
 const filterId = $props.id();
+let settingsOpen = $state(false);
 let groupRetry = $state(0);
 const groups = $derived.by(() => {
   groupRetry;
@@ -105,8 +108,28 @@ function selectCategory(value: string) {
 }
 </script>
 
+{#snippet selectionModeControls()}
+  <fieldset class="catalog-filter-modes">
+    <legend class="sr-only">Filter selection mode</legend>
+    {#each selectionModes as option (option.value)}
+      <label>
+        <input class="sr-only" type="radio" name={`${filterId}-mode`} value={option.value} checked={mode === option.value} onchange={() => onModeChange(option.value)} />
+        {option.label}
+      </label>
+    {/each}
+  </fieldset>
+{/snippet}
+
+{#snippet filterSettings(toolbar?: Snippet)}
+  <div id={`${filterId}-settings`} hidden={!settingsOpen}>
+    {@render selectionModeControls()}
+    {@render toolbar?.()}
+  </div>
+{/snippet}
+
 {#snippet categoryContent(option: CatalogFilterDefinition)}
   {#await groups}
+    {@render filterSettings()}
     <p role="status">Loading filter values…</p>
   {:then items}
     {@const options = getOptions(items, selectedValues)}
@@ -116,12 +139,15 @@ function selectCategory(value: string) {
     {@const suggestions = sortedOptions.map(([label]) => label)}
     {@const normalizedQuery = query.trim().toLocaleLowerCase()}
     {@const visibleOptions = sortedOptions.filter(([label]) => label.toLocaleLowerCase().includes(normalizedQuery))}
-    <div class="catalog-filter-toolbar">
-      <div class="catalog-filter-input">
-        <BcxTreeFilterInput id={filterId} bind:value={query} {suggestions} placeholder="Filter values…" visibleCount={visibleOptions.length} totalCount={options.size} />
+    {#snippet toolbar()}
+      <div class="catalog-filter-toolbar">
+        <div class="catalog-filter-input">
+          <BcxTreeFilterInput id={filterId} bind:value={query} {suggestions} placeholder="Filter values…" visibleCount={visibleOptions.length} totalCount={options.size} />
+        </div>
+        <BcxSectionSort item={{ sortLabel: option.sort.sortLabel, sortOptions: option.sort.sortOptions, sortValue }} iconOnly onValueChange={(id) => { sorts = { ...sorts, [option.rootLabel]: id }; }} />
       </div>
-      <BcxSectionSort item={{ sortLabel: option.sort.sortLabel, sortOptions: option.sort.sortOptions, sortValue }} iconOnly onValueChange={(id) => { sorts = { ...sorts, [option.rootLabel]: id }; }} />
-    </div>
+    {/snippet}
+    {@render filterSettings(toolbar)}
     <div class="bcx-tree-view catalog-filter-values">
       {#each visibleOptions as [value, item] (value)}
         <button type="button" class="catalog-filter-row" aria-pressed={selectedValues.includes(value)} title={value} onclick={() => onToggle(category, value)}>
@@ -132,6 +158,7 @@ function selectCategory(value: string) {
       {/each}
     </div>
   {:catch}
+    {@render filterSettings()}
     <p role="status">Could not load filter values.</p>
     <button type="button" class="catalog-filter-action" onclick={() => { groupRetry += 1; }}>Retry</button>
   {/await}
@@ -147,28 +174,25 @@ function selectCategory(value: string) {
 {/snippet}
 
 <Tabs.Root value={category} onValueChange={selectCategory} class="catalog-filter-tabs">
-  <Tabs.List aria-label="Filter category" class="catalog-filter-tab-list">
-    {#each categories as option (option.rootLabel)}
-      {@const Icon = makeIcon(option.icon)}
-      {@const count = selections.filter((selection) => selection.category === option.rootLabel).length}
-      {@const total = optionCounts[option.rootLabel]}
-      {@const name = total === undefined ? option.label : `${option.label} (${total})`}
-      {@const label = count ? `${name}, ${count} selected` : name}
-      <Tabs.Trigger value={option.rootLabel} class="catalog-filter-tab" aria-label={label} title={label}>
-        <Icon size={16} aria-hidden="true" />
-        {#if count}<span class="catalog-filter-tab-indicator" aria-hidden="true"></span>{/if}
-      </Tabs.Trigger>
-    {/each}
-  </Tabs.List>
-  <fieldset class="catalog-filter-modes">
-    <legend class="sr-only">Filter selection mode</legend>
-    {#each selectionModes as option (option.value)}
-      <label>
-        <input class="sr-only" type="radio" name={`${filterId}-mode`} value={option.value} checked={mode === option.value} onchange={() => onModeChange(option.value)} />
-        {option.label}
-      </label>
-    {/each}
-  </fieldset>
+  <div class="catalog-filter-header" style:--filter-category-count={categories.length}>
+    <Tabs.List aria-label="Filter category" class="catalog-filter-tab-list">
+      {#each categories as option (option.rootLabel)}
+        {@const Icon = makeIcon(option.icon)}
+        {@const count = selections.filter((selection) => selection.category === option.rootLabel).length}
+        {@const total = optionCounts[option.rootLabel]}
+        {@const name = total === undefined ? option.label : `${option.label} (${total})`}
+        {@const label = count ? `${name}, ${count} selected` : name}
+        <Tabs.Trigger value={option.rootLabel} class="catalog-filter-tab" aria-label={label} title={label}>
+          <Icon size={16} aria-hidden="true" />
+          {#if count}<span class="catalog-filter-tab-indicator" aria-hidden="true"></span>{/if}
+        </Tabs.Trigger>
+      {/each}
+    </Tabs.List>
+    <button type="button" class="catalog-filter-tab catalog-filter-settings-toggle" aria-label="Filter settings" title="Filter settings" aria-expanded={settingsOpen} aria-controls={`${filterId}-settings`} data-state={settingsOpen ? 'active' : 'inactive'} onclick={() => { settingsOpen = !settingsOpen; }}>
+      <SlidersHorizontal size={16} aria-hidden="true" />
+      {#if query.trim()}<span class="catalog-filter-tab-indicator" aria-hidden="true"></span>{/if}
+    </button>
+  </div>
   {#each categories as option (option.rootLabel)}
     <Tabs.Content value={option.rootLabel} class="catalog-filter-tab-content">
       {#if category === option.rootLabel}{@render categoryContent(option)}{/if}
@@ -179,7 +203,9 @@ function selectCategory(value: string) {
 <style>
 .catalog-filter-action { min-width: 0; padding: 0.375rem 0.25rem; border: 1px solid #4b5563; border-radius: 0.25rem; background: #111827; font-size: 0.8125rem; }
 :global(.catalog-filter-tabs), :global(.catalog-filter-tab-content:not([hidden])) { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; min-width: 0; }
-:global(.catalog-filter-tab-list) { display: grid; flex: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-bottom: 0.25rem; }
+.catalog-filter-header { display: flex; flex: none; margin-bottom: 0.25rem; }
+.catalog-filter-settings-toggle { flex: 1 1 0%; min-width: 0; }
+:global(.catalog-filter-tab-list) { display: grid; flex: var(--filter-category-count) 1 0%; min-width: 0; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 :global(.catalog-filter-tab) { position: relative; display: grid; place-items: center; min-height: 1.75rem; border-bottom: 2px solid transparent; cursor: pointer; color: #d1d5db; }
 :global(.catalog-filter-tab:hover), :global(.catalog-filter-tab[data-state='active']) { background: #374151; color: #f9fafb; }
 :global(.catalog-filter-tab[data-state='active']) { border-bottom-color: #38bdf8; }

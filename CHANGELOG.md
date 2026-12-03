@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- The Filters pane shares its open or closed state across Band Releases, Band previews, Wishlist, Collection, and Following Bands.
+- The Filters pane shares its open or closed state across Band Releases, Band previews, Wishlist, Collection, and Following Bands. A Filter settings icon reveals the filter-value search, Single or Multiple choice, and category sorting while keeping the values visible.
 
 - The Side Panel’s Release Calendar sits directly below History and shows upcoming releases and the last 30 days of releases from the saved music library, with exact dates and release previews. Its Dashboard widget sits above Recently visited and switches between the next three scheduled releases and the three most recently released. The widget title opens the full calendar.
 
@@ -18,7 +18,7 @@
 
 - The Releases subpanel in Collection and Wishlist now includes Artists, By Release Year, By Year Added, and By Prices in its Filters pane. Search and sort filter values, select one in Single mode, or combine them in Multiple mode. By Year Added includes an Unknown year option for releases without a saved date. Collection filters also match releases beyond the currently loaded page.
 
-- In the Band panel and Band preview, the Releases Filters pane stays open or closed when switching bands. Filters uses icon tabs for artists, release years, tags, and prices, with each tab’s available value count in its title. Each filter category has a sort icon beside its search input and keeps its own sort order. Single is the default for choosing one filter value. Switch to Multiple to combine values. The subpanel navigation sits to the right of the band name and image, with Releases first and About second with an info icon. Releases opens by default, with search and sort in the catalog. When the Releases toolbar is narrow, Filters and Sort switch to icon buttons beside the search field. Narrow panels also use compact action icons.
+- In the Band panel and Band preview, the Releases Filters pane stays open or closed when switching bands. Filters uses icon tabs for artists, release years, tags, and prices, with each tab’s available value count in its title. Each category keeps its own sort order. Single is the default for choosing one filter value. Switch to Multiple to combine values. The subpanel navigation sits to the right of the band name and image, with Releases first and About second with an info icon. Releases opens by default, with search and sort in the catalog. When the Releases toolbar is narrow, Filters and Sort switch to icon buttons beside the search field. Narrow panels also use compact action icons.
 
 - Band and release rows in the Tree Browser use one three-dot menu for Preview, Open in side panel, Pin or Unpin, and Open on Bandcamp, alongside existing copy, search, and applicable filter actions.
 
