@@ -148,6 +148,14 @@ let {
   navigationInFilter?: boolean;
   navigationInToolbar?: boolean;
 } = $props();
+
+function getSectionTabOverride(id: string, root?: TreeItem) {
+  return (
+    sectionTabOverrides?.[id] ??
+    (root?.pathKey ? sectionTabOverrides?.[root.pathKey] : undefined)
+  );
+}
+
 const contentId = $props.id();
 const toolbarSorting = $derived(navigationInFilter || navigationInToolbar);
 let container = $state<HTMLDivElement | null>(null);
@@ -198,9 +206,7 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
     const root = displayedTreeData.items.find((item) => item.path === tab.id);
     const rootLabel = root?.label;
     const description = rootLabel ? tabDescriptions[rootLabel] : undefined;
-    const override =
-      sectionTabOverrides?.[tab.id] ??
-      sectionTabOverrides?.[root?.pathKey ?? tab.id];
+    const override = getSectionTabOverride(tab.id, root);
     const title =
       description?.title ??
       (rootLabel?.startsWith('About')
@@ -287,6 +293,9 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
   }));
   const latest = sortRoots[0];
   const count = latest?.childrenCount ?? latest?.children?.length ?? 0;
+  const label =
+    getSectionTabOverride(sortOptions[0].id, latest)?.label ??
+    (count && !countBadges ? `Bands (${count})` : 'Bands');
   const sortIds = new Set(sortOptions.map((option) => option.id));
 
   return labeledTabs.flatMap((tab) =>
@@ -294,7 +303,7 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
       ? [
           {
             ...tab,
-            label: count && !countBadges ? `Bands (${count})` : 'Bands',
+            label,
             sortLabel: 'Sort followed bands',
             sortOptions,
           },
