@@ -827,7 +827,30 @@ $effect(() => {
                       {@const dataset = section.fanSync?.dataset}
                       {@const sortBands = dataset === 'following-bands'}
                       {#if sortBands || dataset === 'wishlist' || dataset === 'collection'}
-                        <BcxFilteredCatalog treeData={sectionTreeDataById[section.id]} categories={sortBands ? followingBandFilterCategories : fanReleaseFilterCategories} {sortBands} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} heading={panelHeading} navigationInFilter navigationInToolbar compactWhenOverflowing countBadges responsiveSidebar />
+                        {@const treeData = sectionTreeDataById[section.id]}
+                        {@const wishlistReleases = dataset === 'wishlist' ? treeData.items.find((item) => item.label === 'Releases') : undefined}
+                        <BcxFilteredCatalog
+                          {treeData}
+                          categories={sortBands ? followingBandFilterCategories : fanReleaseFilterCategories}
+                          {sortBands}
+                          label={`${section.label} sections`}
+                          initialSelectedHref={section.initialSelectedHref}
+                          heading={wishlistReleases?.path ? undefined : panelHeading}
+                          leadingActions={wishlistReleases?.path && !browserPanel && !navigationExpanded ? closeAction : undefined}
+                          sectionTabOverrides={wishlistReleases?.path ? {
+                            [wishlistReleases.path]: {
+                              label: section.label,
+                              image: section.image,
+                              count: wishlistReleases.childrenCount ?? wishlistReleases.children?.length ?? 0,
+                              keepLabelAndCount: true,
+                            },
+                          } : undefined}
+                          navigationInFilter
+                          navigationInToolbar
+                          compactWhenOverflowing
+                          countBadges
+                          responsiveSidebar
+                        />
                       {:else if section.fanSync || section.fanAccount || section.id === RELEASE_CALENDAR_ID}
                         <BcxRootSectionTabs treeData={sectionTreeDataById[section.id]} label={`${section.label} sections`} initialSelectedHref={section.initialSelectedHref} heading={usesToolbarNavigation(section) ? panelHeading : undefined} navigationInFilter={usesFilterNavigation(section)} navigationInToolbar={usesToolbarNavigation(section)} compactWhenOverflowing={usesToolbarNavigation(section)} countBadges={usesToolbarNavigation(section)} responsiveSidebar={true} />
                       {:else}
