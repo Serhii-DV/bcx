@@ -8,65 +8,38 @@ import {
   ICON_INFO,
   ICON_MENU,
 } from 'src/features/treeview/utils/icon';
-import { onDestroy, type Snippet, tick, untrack } from 'svelte';
+import { type Snippet, tick } from 'svelte';
 import BcxArtistsPanel from './BcxArtistsPanel.svelte';
 import BcxBandDetails from './BcxBandDetails.svelte';
-import BcxCatalogSplitPanel from './BcxCatalogSplitPanel.svelte';
+import BcxCatalogSplitLayout from './BcxCatalogSplitLayout.svelte';
 import BcxSectionFilter from './BcxSectionFilter.svelte';
 import BcxSectionSort from './BcxSectionSort.svelte';
 import BcxSectionTabs from './BcxSectionTabs.svelte';
 import BcxTreeBrowser from './BcxTreeBrowser.svelte';
 import {
   type CatalogGroupSort,
-  type CatalogPriceSort,
   type CatalogYearSort,
+  catalogYearSortOptions,
+  createCatalogGroupSortOptions,
   createRootSectionTabs,
-  type FollowingBandCountrySort,
-  type FollowingBandYearSort,
   sortCatalogGroups,
-  sortFollowingBandGroups,
+  withEarliestFollowed,
 } from './rootSectionTabs';
 import {
   isSectionItemSelected,
-  type SectionNavigation,
   type SectionNavigationItem,
 } from './sectionNavigation';
 
 type SectionTab = Omit<SectionNavigationItem, 'contentId'>;
 
-const splitSections: Readonly<
-  Record<
-    string,
-    { groupLabel: string; itemLabel?: string; emptyMessage: string }
-  >
-> = {
-  Tags: {
-    groupLabel: 'Tags',
-    emptyMessage: 'Select a tag to see its releases.',
-  },
-  'Release years': {
-    groupLabel: 'Years',
-    emptyMessage: 'Select a year to see its releases.',
-  },
-  'Added years': {
-    groupLabel: 'Years added',
-    emptyMessage: 'Select a year to see the releases added that year.',
-  },
-  'By Prices': {
-    groupLabel: 'Prices',
-    emptyMessage: 'Select a price to see its releases.',
-  },
-  'Followed by Year': {
-    groupLabel: 'Years followed',
-    itemLabel: 'Followed bands',
-    emptyMessage: 'Select a year to see the bands you followed that year.',
-  },
-  Countries: {
-    groupLabel: 'Countries',
-    itemLabel: 'Followed bands',
-    emptyMessage: 'Select a country to see its bands.',
-  },
-};
+const artistSortOptions = createCatalogGroupSortOptions('artists');
+
+const followingBandSortLabels = [
+  'Latest added',
+  'Earliest followed',
+  'A–Z',
+  'Z–A',
+];
 
 const tabDescriptions: Record<
   string,
@@ -110,14 +83,6 @@ const tabDescriptions: Record<
   },
   'A–Z': { title: 'Browse followed bands by name, A to Z.' },
   'Z–A': { title: 'Browse followed bands by name, Z to A.' },
-  'Followed by Year': {
-    label: 'By Year',
-    title: 'Browse bands grouped by the year you followed them.',
-  },
-  Countries: {
-    label: 'By Country',
-    title: 'Browse followed bands grouped by country.',
-  },
   Tags: { title: 'Browse releases grouped by tag.' },
   Unavailable: {
     title: 'Browse saved items whose Bandcamp pages are unavailable.',
@@ -137,6 +102,7 @@ let {
   treeData,
   label,
   initialSelectedHref,
+  defaultRootPath,
   sortBands = false,
   aboutContent,
   sectionContent,
@@ -147,19 +113,21 @@ let {
   responsiveSidebar = false,
   compactWhenOverflowing = false,
   countBadges = false,
-  sortInToolbar = false,
   navigationInFilter = false,
   navigationInToolbar = false,
-  showFilterNavigation = true,
   releaseFilterActions = false,
-  splitCatalogGroups = false,
-  onNavigationChange,
+  catalogFilterControls,
+  catalogFilterPane,
+  catalogItemFilter,
 }: {
   treeData: TreeData;
   releaseFilterActions?: boolean;
-  splitCatalogGroups?: boolean;
+  catalogFilterControls?: Snippet;
+  catalogFilterPane?: Snippet;
+  catalogItemFilter?: (item: TreeItem) => boolean;
   label: string;
   initialSelectedHref?: string;
+  defaultRootPath?: string;
   sortBands?: boolean;
   aboutContent?: Snippet<[TreeItem]>;
   sectionContent?: Snippet<[TreeItem]>;
@@ -170,19 +138,11 @@ let {
   responsiveSidebar?: boolean;
   compactWhenOverflowing?: boolean;
   countBadges?: boolean;
-  sortInToolbar?: boolean;
   navigationInFilter?: boolean;
   navigationInToolbar?: boolean;
-  showFilterNavigation?: boolean;
-  onNavigationChange?: (navigation: SectionNavigation | undefined) => void;
 } = $props();
 const contentId = $props.id();
-const toolbarSorting = $derived(
-  sortInToolbar ||
-    navigationInFilter ||
-    navigationInToolbar ||
-    !!onNavigationChange,
-);
+const toolbarSorting = $derived(navigationInFilter || navigationInToolbar);
 let container = $state<HTMLDivElement | null>(null);
 let containerWidth = $state(0);
 const orientation = $derived(
@@ -192,7 +152,6 @@ const orientation = $derived(
 $effect(() => {
   const element = container;
   if (
-    onNavigationChange ||
     (navigationInFilter && !navigationInToolbar) ||
     !responsiveSidebar ||
     !element
@@ -208,12 +167,9 @@ $effect(() => {
 });
 
 let rootVersion = $state(0);
-let yearSort = $state<FollowingBandYearSort>('newest');
-let countrySort = $state<FollowingBandCountrySort>('az');
 let artistSort = $state<CatalogGroupSort>('az');
 let releaseYearSort = $state<CatalogYearSort>('newest');
 let addedYearSort = $state<CatalogYearSort>('newest');
-let priceSort = $state<CatalogPriceSort>('low-to-high');
 const isReleaseCatalog = $derived(
   treeData.items.some(
     (item) => item.releasePreview && item.label === 'Releases',
@@ -222,15 +178,9 @@ const isReleaseCatalog = $derived(
 const displayedTreeData = $derived.by(() => {
   rootVersion;
   return sortBands
-    ? sortFollowingBandGroups(treeData, yearSort, countrySort)
+    ? withEarliestFollowed(treeData)
     : isReleaseCatalog
-      ? sortCatalogGroups(
-          treeData,
-          artistSort,
-          releaseYearSort,
-          addedYearSort,
-          priceSort,
-        )
+      ? sortCatalogGroups(treeData, artistSort, releaseYearSort, addedYearSort)
       : treeData;
 });
 const tabs = $derived.by(() => {
@@ -263,28 +213,7 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
         sortValue: artistSort,
         sortLabel: 'Sort artists',
         onSortChange: setArtistSort,
-        sortOptions: [
-          {
-            id: 'az',
-            label: 'A–Z',
-            title: 'Show artists in alphabetical order.',
-          },
-          {
-            id: 'za',
-            label: 'Z–A',
-            title: 'Show artists in reverse alphabetical order.',
-          },
-          {
-            id: 'most-releases',
-            label: 'Most releases',
-            title: 'Show artists with the most releases first.',
-          },
-          {
-            id: 'fewest-releases',
-            label: 'Fewest releases',
-            title: 'Show artists with the fewest releases first.',
-          },
-        ],
+        sortOptions: artistSortOptions,
       };
     }
     if (
@@ -301,109 +230,7 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
             : 'Sort years added',
         onSortChange:
           rootLabel === 'Release years' ? setReleaseYearSort : setAddedYearSort,
-        sortOptions: [
-          {
-            id: 'newest',
-            label: 'Newest first',
-            title: 'Show the newest years first.',
-          },
-          {
-            id: 'oldest',
-            label: 'Oldest first',
-            title: 'Show the oldest years first.',
-          },
-          {
-            id: 'most-releases',
-            label: 'Most releases',
-            title: 'Show years with the most releases first.',
-          },
-          {
-            id: 'fewest-releases',
-            label: 'Fewest releases',
-            title: 'Show years with the fewest releases first.',
-          },
-        ],
-      };
-    }
-    if (splitCatalogGroups && isReleaseCatalog && rootLabel === 'By Prices') {
-      return {
-        ...labeledTab,
-        sortValue: priceSort,
-        sortLabel: 'Sort prices',
-        onSortChange: setPriceSort,
-        sortOptions: [
-          {
-            id: 'low-to-high',
-            label: 'Low to high',
-            title: 'Show lower prices first within each currency.',
-          },
-          {
-            id: 'high-to-low',
-            label: 'High to low',
-            title: 'Show higher prices first within each currency.',
-          },
-        ],
-      };
-    }
-    if (!sortBands) return labeledTab;
-    if (rootLabel === 'Followed by Year') {
-      return {
-        ...labeledTab,
-        sortValue: yearSort,
-        sortLabel: 'Sort followed years',
-        onSortChange: setYearSort,
-        sortOptions: [
-          {
-            id: 'newest',
-            label: 'Newest first',
-            title: 'Show the most recently followed years first.',
-          },
-          {
-            id: 'oldest',
-            label: 'Oldest first',
-            title: 'Show the earliest followed years first.',
-          },
-          {
-            id: 'most-bands',
-            label: 'Most bands',
-            title: 'Show years with the most followed bands first.',
-          },
-          {
-            id: 'fewest-bands',
-            label: 'Fewest bands',
-            title: 'Show years with the fewest followed bands first.',
-          },
-        ],
-      };
-    }
-    if (rootLabel === 'Countries') {
-      return {
-        ...labeledTab,
-        sortValue: countrySort,
-        sortLabel: 'Sort countries',
-        onSortChange: setCountrySort,
-        sortOptions: [
-          {
-            id: 'az',
-            label: 'A–Z',
-            title: 'Show countries in alphabetical order.',
-          },
-          {
-            id: 'za',
-            label: 'Z–A',
-            title: 'Show countries in reverse alphabetical order.',
-          },
-          {
-            id: 'most-bands',
-            label: 'Most bands',
-            title: 'Show countries with the most followed bands first.',
-          },
-          {
-            id: 'fewest-bands',
-            label: 'Fewest bands',
-            title: 'Show countries with the fewest followed bands first.',
-          },
-        ],
+        sortOptions: catalogYearSortOptions,
       };
     }
     return labeledTab;
@@ -440,8 +267,8 @@ const displayTabs = $derived.by<SectionTab[]>(() => {
   }
   if (!sortBands) return labeledTabs;
 
-  const sortRoots = ['Latest added', 'Earliest followed', 'A–Z', 'Z–A'].map(
-    (name) => displayedTreeData.items.find((item) => item.label === name),
+  const sortRoots = followingBandSortLabels.map((name) =>
+    displayedTreeData.items.find((item) => item.label === name),
   );
   if (sortRoots.some((root) => !root?.path)) return labeledTabs;
 
@@ -506,26 +333,6 @@ const localNavigationTabs = $derived(
     : displayTabs,
 );
 
-function setYearSort(id: string) {
-  if (
-    id === 'newest' ||
-    id === 'oldest' ||
-    id === 'most-bands' ||
-    id === 'fewest-bands'
-  )
-    yearSort = id;
-}
-
-function setCountrySort(id: string) {
-  if (
-    id === 'az' ||
-    id === 'za' ||
-    id === 'most-bands' ||
-    id === 'fewest-bands'
-  )
-    countrySort = id;
-}
-
 function isCatalogGroupSort(id: string): id is CatalogGroupSort {
   return (
     id === 'az' ||
@@ -556,13 +363,10 @@ function setAddedYearSort(id: string) {
   if (isCatalogYearSort(id)) addedYearSort = id;
 }
 
-function setPriceSort(id: string) {
-  if (id === 'low-to-high' || id === 'high-to-low') priceSort = id;
-}
-
 $effect(() => {
   if (!tabs.some((tab) => tab.id === selectedRoot)) {
-    selectedRoot = tabs[0]?.id ?? '';
+    const defaultTab = tabs.find((tab) => tab.id === defaultRootPath);
+    selectedRoot = defaultTab?.id ?? tabs[0]?.id ?? '';
   }
   if (selectedRoot) visitedRoots[selectedRoot] = true;
 });
@@ -612,35 +416,29 @@ $effect(() => {
     lastRootSort = selectedRoot;
   }
 });
-
-$effect(() => {
-  if (!onNavigationChange) return;
-  const navigation: SectionNavigation = {
-    items: navigationItems,
-    value: selectedRoot,
-    select: selectSidebarRoot,
-  };
-  untrack(() => onNavigationChange?.(navigation));
-});
-
-onDestroy(() => onNavigationChange?.(undefined));
 </script>
 
 {#snippet rootContent(tabId: string)}
         {#if visitedRoots[tabId]}
           {@const root = displayedTreeData.items.find((item) => item.path === tabId)}
-          {@const splitSection = root?.label && ((splitCatalogGroups && root.releasePreview) || (sortBands && root.itemPreview)) ? splitSections[root.label] : undefined}
+          {@const isReleaseRoot = root?.label === 'Releases' || !!root?.label?.startsWith('Releases: ')}
+          {@const isBandRoot = sortBands && !!root?.itemPreview && followingBandSortLabels.includes(root.label ?? '')}
+          {@const isFilterableRoot = (!!root?.releasePreview && isReleaseRoot) || isBandRoot}
+          {@const hasCatalogControls = isFilterableRoot && !!catalogFilterControls}
           {@const navigationItem = navigationItems.find((item) => isSectionItemSelected(item, tabId))}
           {#snippet filterControls()}
-            {#if navigationInFilter && showFilterNavigation && !navigationInToolbar}
+            {#if navigationInFilter && !navigationInToolbar}
               <BcxSectionFilter items={navigationItems} {label} value={selectedRoot} onValueChange={selectFilterRoot} onCloseAutoFocus={handleControlCloseAutoFocus} />
             {/if}
+            {#if hasCatalogControls}
+              {@render catalogFilterControls?.()}
+            {/if}
             {#if toolbarSorting && navigationItem?.sortOptions?.length}
-              <BcxSectionSort item={navigationItem} iconOnly={!!splitSection || (splitCatalogGroups && !!root?.releasePreview && root.label === 'Artists')} onValueChange={(id) => selectSortOption(navigationItem, id)} onCloseAutoFocus={handleControlCloseAutoFocus} />
+              <BcxSectionSort item={navigationItem} onValueChange={(id) => selectSortOption(navigationItem, id)} onCloseAutoFocus={handleControlCloseAutoFocus} />
             {/if}
           {/snippet}
-          <div class="bcx-section-tree-browser">
-            {#if navigationInFilter && (root?.aboutProfile || sectionContent) && ((showFilterNavigation && !navigationInToolbar) || navigationItem?.sortOptions?.length)}
+          <div class="bcx-section-tree-browser" class:filtered-catalog-results={((releaseFilterActions && isReleaseRoot) || hasCatalogControls)}>
+            {#if navigationInFilter && (root?.aboutProfile || sectionContent) && (!navigationInToolbar || navigationItem?.sortOptions?.length)}
               <div class="bcx-section-view-toolbar">{@render filterControls()}</div>
             {/if}
             {#if root && sectionContent}
@@ -659,13 +457,12 @@ onDestroy(() => onNavigationChange?.(undefined));
               <BcxArtistsPanel
                 root={treeData.items.find((item) => item.path === tabId) ?? root}
                 catalog={true}
-                splitView={splitCatalogGroups}
                 catalogSort={artistSort}
                 filterActions={filterControls}
                 bind:filterQuery={() => navigationInFilter ? sharedFilterQuery : navigationItem ? filterQueryById[navigationItem.id] ?? '' : null, (query) => { if (navigationInFilter) sharedFilterQuery = query ?? ''; else if (navigationItem) filterQueryById[navigationItem.id] = query ?? ''; }}
               />
             {:else}
-              {#snippet sectionBrowser(onActivateNode: ((item: TreeItem) => void) | undefined, activeNodePath: string | undefined)}
+              {#snippet sectionBrowser()}
                 <BcxTreeBrowser
                   treeData={displayedTreeData}
                   initialRootPath={tabId}
@@ -675,21 +472,19 @@ onDestroy(() => onNavigationChange?.(undefined));
                   onRootLoaded={refreshTabs}
                   emptyMessage={root?.label ? tabDescriptions[root.label]?.emptyMessage : undefined}
                   nativeTabNavigation={true}
-                  {onActivateNode}
-                  {activeNodePath}
-                  filterActions={navigationInFilter || (toolbarSorting && navigationItem?.sortOptions?.length) ? filterControls : undefined}
-                  enableReleaseFilterActions={releaseFilterActions && (root?.label === 'Releases' || !!root?.label?.startsWith('Releases: '))}
+                  filterActions={hasCatalogControls || navigationInFilter || (toolbarSorting && navigationItem?.sortOptions?.length) ? filterControls : undefined}
+                  enableReleaseFilterActions={releaseFilterActions && isReleaseRoot}
+                  itemFilter={isFilterableRoot ? catalogItemFilter : undefined}
+                  filteredEmptyMessage={isBandRoot ? 'No bands match your filters' : undefined}
                   bind:filterQuery={() => navigationInFilter ? sharedFilterQuery : toolbarSorting && navigationItem ? filterQueryById[navigationItem.id] ?? '' : null, (query) => { if (navigationInFilter) sharedFilterQuery = query ?? ''; else if (navigationItem) filterQueryById[navigationItem.id] = query ?? ''; }}
                 />
               {/snippet}
-              {#if splitSection && root}
-                <BcxCatalogSplitPanel
-                  root={treeData.items.find((item) => item.path === tabId) ?? root}
-                  {...splitSection}
-                  groups={sectionBrowser}
-                />
+              {#if hasCatalogControls}
+                <BcxCatalogSplitLayout groupLabel={isBandRoot ? 'Band filters' : 'Release filters'} itemLabel={isBandRoot ? 'Band results' : 'Release results'} groups={selectedRoot === tabId ? catalogFilterPane : undefined}>
+                  {@render sectionBrowser()}
+                </BcxCatalogSplitLayout>
               {:else}
-                {@render sectionBrowser(undefined, undefined)}
+                {@render sectionBrowser()}
               {/if}
             {/if}
             {/if}
@@ -697,8 +492,8 @@ onDestroy(() => onNavigationChange?.(undefined));
         {/if}
 {/snippet}
 
-{#if tabs.length && (onNavigationChange || navigationInFilter || navigationInToolbar)}
-  <div bind:this={container} class="bcx-panel-body bcx-root-sections" class:has-heading={!!heading} class:stacked-heading={!!heading && orientation === 'horizontal' && containerWidth <= 480} data-navigation={navigationInToolbar ? 'toolbar' : navigationInFilter ? 'filter' : 'sidebar'} data-orientation={navigationInToolbar ? orientation : undefined}>
+{#if tabs.length && (navigationInFilter || navigationInToolbar)}
+  <div bind:this={container} class="bcx-panel-body bcx-root-sections" class:has-heading={!!heading} class:stacked-heading={!!heading && responsiveSidebar && orientation === 'horizontal' && containerWidth <= 480} data-navigation={navigationInToolbar ? 'toolbar' : navigationInFilter ? 'filter' : 'sidebar'} data-orientation={navigationInToolbar ? orientation : undefined}>
     {#if heading}
       <div class="bcx-root-section-heading">{@render heading()}</div>
     {/if}
@@ -769,5 +564,24 @@ onDestroy(() => onNavigationChange?.(undefined));
 :global(.bcx-root-sections[data-navigation='sidebar'] > .bcx-tab-content) { margin-left: var(--bcx-preview-gutter, 8px); }
 :global(.bcx-root-sections[data-navigation='filter'] > .bcx-tab-content) { margin-left: var(--bcx-preview-gutter, 8px); }
 .bcx-section-view-toolbar { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 8px; min-width: 0; margin-bottom: 8px; }
+.filtered-catalog-results :global(.bcx-browser-toolbar) { container: filtered-catalog-toolbar / inline-size; }
+@container filtered-catalog-toolbar (max-width: 27rem) {
+  .filtered-catalog-results :global(.bcx-browser-filter) { flex-basis: 5rem; }
+  .filtered-catalog-results :global(.bcx-section-tab.catalog-filters-trigger),
+  .filtered-catalog-results :global(.bcx-section-tab.bcx-section-sort) {
+    align-self: flex-start;
+    flex: none;
+    justify-content: center;
+    width: 2rem;
+    padding-inline: 0;
+  }
+  .filtered-catalog-results :global(.catalog-filters-label),
+  .filtered-catalog-results :global(.bcx-section-sort-label),
+  .filtered-catalog-results :global(.bcx-section-sort-chevron) { display: none; }
+}
+@container filtered-catalog-toolbar (max-width: 13rem) {
+  .filtered-catalog-results :global(.bcx-tree-filter-field:has(.bcx-tree-filter-count):has(.bcx-tree-filter-clear)) { flex-wrap: wrap; }
+  .filtered-catalog-results :global(.bcx-tree-filter-field:has(.bcx-tree-filter-count):has(.bcx-tree-filter-clear) .bcx-tree-filter-input) { flex-basis: 100%; }
+}
 .about-content { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow-y: auto; }
 </style>

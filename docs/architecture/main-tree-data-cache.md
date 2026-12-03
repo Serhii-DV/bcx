@@ -109,21 +109,29 @@ sections also expose all catalog URLs, including releases beyond the first page,
 to preserve the mounted side panel during release navigation.
 The tab strip presents Release years as By Release Year and Added years as By
 Year Added. These display labels leave the cached root names and paths intact.
-The Band, Wishlist, and Collection panels use the Artists split layout for By
-Release Year and By Prices. Wishlist and Collection also use it for By Year
-Added, including an Unknown year group for releases without a saved date. Groups
-remain visible beside the selected group's releases. The price lists sort amounts
-within each currency. Selecting a release updates the bottom preview.
+The Band panel and Band preview use the existing Artists, Release years, Tags,
+and By Prices groups as filters in a split Releases view. The left pane shows
+the selected filter category. The right pane keeps the release list, search,
+and sort. Multi-select matches any selected value within a category and requires
+a match in every active category. Single select is the default and limits the
+selection to one value across all categories.
+Wishlist and Collection use the same Releases filter pane for Artists, By
+Release Year, By Year Added, and By Prices. By Year Added includes an Unknown
+year option for releases without a saved date. Price lists sort amounts within
+each currency. Collection builds filtered results from all releases in the
+selected sort order and keeps its loaded pages for unfiltered browsing.
+Selecting a release updates the bottom preview.
 
 Following Bands stores every loaded band in its tree snapshot without pagination.
 Snapshot version 15 invalidates older snapshots that predate the Latest added,
 A–Z, Z–A, and Years root tabs and followed timestamps. Cache keys, TTLs, and
 refresh behavior stay the same.
-The side panel presents the three order roots as one Bands tab with a sort menu,
-and labels the year and country tabs By Year and By Country. These grouped views
-show filterable and sortable groups beside the selected group's bands. A click
-or Enter selects a group, and selecting a band opens the shared preview. The
-cached roots and their paths remain separate.
+The side panel presents the three stored order roots and a derived earliest-first
+order as one Bands tab with a sort menu. The Filters pane uses the Followed by
+Year and Countries roots for its By Year and By Country values. In Multiple
+mode, values within a category are combined and selections across categories
+must both match. Selecting a band opens the shared preview. The cached roots
+and their paths remain separate.
 Snapshot version 24 rebuilds Following Bands with the Followed by Year label and
 a Countries tab. Countries use the last part of each stored location, with
 missing locations grouped under Unknown country. Recognized country names
@@ -180,12 +188,9 @@ is saved. Band About shows a compact profile, full biography, saved release
 counts, catalog artist counts and years, currency, and the Bandcamp page creation
 date when available, using `relative-time-element` with the exact date on hover.
 External links render directly before Biography without a tree browser.
-A named band action dropdown includes Copy band name, Copy URL, and Search band in its own
-action bar above the catalog sections, matching the Release preview layout. Band
-catalog sections also use the shared responsive sidebar: About, Releases, Artists,
-Release years, and Tags move to the left at widths of 640px or more and remain
-horizontal in narrower panels. Release
-previews separate Release, Artist, and Label action dropdowns
+Band catalog navigation sits to the right of the band name and artwork, with
+Releases first, About second, and the band actions alongside the subpanels.
+Release previews separate Release, Artist, and Label action dropdowns
 from navigation: a left-aligned action toolbar precedes `BcxRootSectionTabs`.
 The default Release Info panel contains
 the shared `item-details-header` with artwork, original artist/title/year
@@ -218,11 +223,10 @@ artist values, ignoring case and repeated whitespace, exclude the current URL,
 and retain each distinct saved destination. They open the saved release page and
 show the hosting band's name and image, falling back to its subdomain and release
 artwork. These additional dropdowns follow the artist/label dropdowns.
-Release, Band, Wishlist, and Collection Artists views use `BcxArtistsPanel` for
-artwork rows, filtering, sorting, and artist actions. Catalog views enrich their
-existing artist groups with saved profile information at render time. The main
-Release panel, bottom Release Preview, Band, Wishlist, and Collection keep a
-compact artist list beside the release list at every width.
+The main Release panel and bottom Release Preview use `BcxArtistsPanel` for
+artwork rows, filtering, sorting, and artist actions. These views enrich artist
+groups with saved profile information at render time and keep a compact artist
+list beside the release list at every width.
 A click or Enter loads the selected artist's releases while the artist list
 retains its filter and scroll position. The releases pane starts with an artist
 row that uses the standard band preview and menu for saved profiles, or Copy and
@@ -233,10 +237,8 @@ active browser tab when available, without entering its subitems. Artists withou
 a saved page URL remain selected. Artist, release, and band rows use native
 browser titles for interaction hints in both the shared browser and nested tree
 renderer. This includes Releases, History, Wishlist, Collection, and Following
-Bands, grouped views, and history entries without saved preview data. Catalog
-artists browse only the
-releases in that catalog without applying the global music filter. Release views
-retain their related saved releases. Artist groups keep
+Bands, grouped views, and history entries without saved preview data. Release
+views retain their related saved releases. Artist groups keep
 their release timestamps and lazy loaders. Sorting applies after lazy roots load
 and retains the mounted browser, filter, and current artist. Profile enrichment
 does not change subtree snapshots, cache keys, or expiry.
