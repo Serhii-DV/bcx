@@ -92,7 +92,7 @@
 
 - Restored the three-dot action button and keyboard focus styling on tree rows.
 
-- Main navigation starts expanded in panels at least 700px wide and collapsed in narrower panels. Narrow navigation still expands over the content on hover; resizing resets navigation to the appropriate default.
+- Main navigation starts expanded in panels at least 700px wide and collapsed in narrower panels. At any width, hovering over collapsed navigation expands it over the content without shifting the layout. Click the navigation toggle to keep it expanded. Resizing across the breakpoint restores the default for that width.
 
 - Band catalogs preserve the page order of albums and standalone tracks through scanning, IndexedDB storage, previews, and sorting. Stored band metadata uses only typed release references; the database is built from scratch without migration or compatibility reads for older band formats.
 

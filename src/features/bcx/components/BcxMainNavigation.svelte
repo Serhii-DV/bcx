@@ -82,6 +82,13 @@ const librarySections = $derived(
   ),
 );
 const toolsSelected = $derived(tools.some((section) => section.id === value));
+const navigationToggleLabel = $derived(
+  hoverExpanded
+    ? 'Keep navigation expanded'
+    : sidebar.open
+      ? 'Collapse navigation'
+      : 'Expand navigation',
+);
 const toolsTitle = $derived(
   syncStatus === 'error'
     ? 'Tools — Sync needs attention.'
@@ -139,8 +146,7 @@ async function handleCloseAutoFocus(event: Event) {
 }
 
 function handlePointerEnter(event: PointerEvent) {
-  if (event.pointerType === 'mouse' && sidebar.overlay && !sidebar.open)
-    hoverExpanded = true;
+  if (event.pointerType === 'mouse' && !sidebar.open) hoverExpanded = true;
 }
 
 function handlePointerLeave(event: PointerEvent) {
@@ -262,12 +268,12 @@ async function selectSubsection(id: string) {
   {/if}
 {/snippet}
 
-<Sidebar.Root collapsible="icon">
+<Sidebar.Root collapsible="icon" overlay={sidebar.overlay || hoverExpanded}>
   <nav bind:this={navigation} class="bcx-main-navigation" aria-label="Music Explorer sections" onpointerenter={handlePointerEnter} onpointerleave={handlePointerLeave}>
     <Sidebar.Header class="bcx-navigation-top">
       <div class="bcx-navigation-controls">
-        <Sidebar.MenuButton data-sidebar="trigger" aria-label={sidebar.open ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={sidebar.open} aria-controls={navigationId} tooltipPortal={navigation?.closest('.bcx-side-panel-shell') ?? undefined} onclick={sidebar.toggle}>
-          {#snippet tooltipContent()}<strong>{sidebar.open ? 'Collapse navigation' : 'Expand navigation'}</strong><p>{sidebar.open ? 'Show navigation icons only.' : 'Show navigation icons and labels.'}</p>{/snippet}
+        <Sidebar.MenuButton data-sidebar="trigger" aria-label={navigationToggleLabel} aria-expanded={sidebar.open} aria-controls={navigationId} tooltipPortal={navigation?.closest('.bcx-side-panel-shell') ?? undefined} onclick={() => sidebar.setOpen(hoverExpanded || !sidebar.open)}>
+          {#snippet tooltipContent()}<strong>{navigationToggleLabel}</strong><p>{sidebar.open && !hoverExpanded ? 'Show navigation icons only.' : 'Show navigation icons and labels.'}</p>{/snippet}
           <Menu size={16} aria-hidden="true" />
           <span data-sidebar-label>Navigation</span>
         </Sidebar.MenuButton>
