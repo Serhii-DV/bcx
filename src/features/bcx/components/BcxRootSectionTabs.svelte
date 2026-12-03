@@ -114,6 +114,7 @@ let {
   sectionTabOverrides,
   actions,
   leadingActions,
+  firstTabActions,
   navigationActions,
   heading,
   responsiveSidebar = false,
@@ -140,6 +141,7 @@ let {
   sectionTabOverrides?: Readonly<Record<string, SectionTabOverride>>;
   actions?: Snippet;
   leadingActions?: Snippet;
+  firstTabActions?: Snippet;
   navigationActions?: Snippet;
   heading?: Snippet;
   responsiveSidebar?: boolean;
@@ -517,7 +519,7 @@ $effect(() => {
     {/if}
     {#if navigationInToolbar}
       <div class="bcx-root-section-navigation">
-        <BcxSectionTabs tabs={localNavigationTabs} value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} onValueChange={selectSidebarRoot} {compactWhenOverflowing} hideCountsWhenOverflowing={true} vertical={orientation === 'vertical'} />
+        <BcxSectionTabs tabs={localNavigationTabs} value={selectedRoot} {label} {actions} {leadingActions} {firstTabActions} {navigationActions} onValueChange={selectSidebarRoot} {compactWhenOverflowing} hideCountsWhenOverflowing={true} vertical={orientation === 'vertical'} />
       </div>
     {:else if actions}
       <BcxSectionTabs tabs={[]} value="" {label} {actions} />
@@ -530,7 +532,7 @@ $effect(() => {
   </div>
 {:else if tabs.length}
   <Tabs.Root bind:ref={container} bind:value={selectedRoot} {orientation} class="bcx-panel-body bcx-root-sections">
-    <BcxSectionTabs tabs={localNavigationTabs} bind:value={selectedRoot} {label} {actions} {leadingActions} {navigationActions} {compactWhenOverflowing} vertical={orientation === 'vertical'} />
+    <BcxSectionTabs tabs={localNavigationTabs} bind:value={selectedRoot} {label} {actions} {leadingActions} {firstTabActions} {navigationActions} {compactWhenOverflowing} vertical={orientation === 'vertical'} />
     {#each tabs as tab (tab.id)}
       <Tabs.Content value={tab.id} class="bcx-tab-content">{@render rootContent(tab.id)}</Tabs.Content>
     {/each}

@@ -1,5 +1,5 @@
 export function getVisibleSectionTabIds(
-  tabs: ReadonlyArray<{ id: string; width: number }>,
+  tabs: ReadonlyArray<{ id: string; width: number; keepVisible?: boolean }>,
   activeId: string,
   availableWidth: number,
   moreWidth: number,
@@ -12,11 +12,17 @@ export function getVisibleSectionTabIds(
   if (totalWidth <= availableWidth) return tabs.map((tab) => tab.id);
 
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
-  const visible = new Set([active.id]);
-  let remaining = availableWidth - moreWidth - gap - active.width;
+  const requiredTabs = tabs.filter(
+    (tab) => tab.id === active.id || tab.keepVisible,
+  );
+  const visible = new Set(requiredTabs.map((tab) => tab.id));
+  let remaining =
+    availableWidth -
+    moreWidth -
+    requiredTabs.reduce((total, tab) => total + tab.width + gap, 0);
 
   for (const tab of tabs) {
-    if (tab.id === active.id) continue;
+    if (visible.has(tab.id)) continue;
     if (tab.width + gap <= remaining) {
       visible.add(tab.id);
       remaining -= tab.width + gap;

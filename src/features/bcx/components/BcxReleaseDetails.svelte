@@ -289,8 +289,6 @@ let dates = $derived(
   subheading={information.artist}
   subheadingSize={1.125}
   details={releaseNotes}
-  actions={bandLinks.parent ? parentActions : undefined}
-  actionsBeforeHeader={true}
   fitContent={true}
   treeData={emptyTree}
   detailsLabel="Detailed release information"
@@ -354,7 +352,7 @@ let dates = $derived(
   {#if loading}<p class="release-status" role="status">Loading release details…</p>{/if}
   {#if error}<p class="band-links-error" role="alert">{error}</p>{/if}
   <div class="release-preview-tabs">
-    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title } }} navigationActions={releaseActions} responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
+    <BcxRootSectionTabs treeData={tabTree} label="Release preview sections" sectionContent={releasePanel} sectionTabOverrides={{ 'release-info': { label: information.title } }} firstTabActions={bandLinks.parent ? parentActions : undefined} navigationActions={releaseActions} responsiveSidebar={true} compactWhenOverflowing={true} countBadges={true} />
   </div>
 {/snippet}
 
