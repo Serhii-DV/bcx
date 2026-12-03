@@ -9,7 +9,6 @@ import type { Snippet } from 'svelte';
 import BcxBandActions from './BcxBandActions.svelte';
 import BcxBandDetails from './BcxBandDetails.svelte';
 import BcxFilteredCatalog from './BcxFilteredCatalog.svelte';
-import BcxPanelHeading from './BcxPanelHeading.svelte';
 import { bandReleaseFilterCategories } from './catalogFilters';
 
 let {
@@ -58,8 +57,8 @@ const releases = $derived(
   treeData?.items.find((item) => item.label === 'Releases'),
 );
 const releasesPath = $derived(releases?.path ?? 'band-releases');
-const hasReleases = $derived(
-  (releases?.childrenCount ?? releases?.children?.length ?? 0) > 0,
+const releaseCount = $derived(
+  releases?.childrenCount ?? releases?.children?.length ?? 0,
 );
 let catalog = $derived.by(() => {
   const roots = treeData?.items.filter((item) => !item.aboutProfile) ?? [];
@@ -92,7 +91,7 @@ let catalog = $derived.by(() => {
           ]
         : []),
       ...roots.map((item) =>
-        item === releases && !hasReleases ? emptyReleases : item,
+        item === releases && !releaseCount ? emptyReleases : item,
       ),
       ...(!releases ? [emptyReleases] : []),
     ],
@@ -109,12 +108,31 @@ let catalog = $derived.by(() => {
   {#if bandAbout}<BcxBandActions about={bandAbout} {bandUrl} iconOnly={compactActions} />{/if}
 {/snippet}
 
-{#snippet panelHeading()}
-  <BcxPanelHeading label={bandAbout?.aboutProfile?.name ?? 'Band'} image={bandAbout?.aboutProfile?.image ?? ICON_DISC} inline {leadingActions} {trailingActions} />
-{/snippet}
-
 <div bind:this={panel} class="band-panel">
-  <BcxFilteredCatalog treeData={catalog} categories={bandReleaseFilterCategories} catalogIdentity={bandIdentity} label="Band catalog sections" defaultRootPath={releasesPath} {initialSelectedHref} {aboutContent} heading={panelHeading} navigationInToolbar {navigationInFilter} navigationActions={bandAbout ? bandActions : undefined} compactWhenOverflowing countBadges />
+  <BcxFilteredCatalog
+    treeData={catalog}
+    categories={bandReleaseFilterCategories}
+    catalogIdentity={bandIdentity}
+    label="Band catalog sections"
+    defaultRootPath={releasesPath}
+    sectionTabOverrides={{
+      [releasesPath]: {
+        label: bandAbout?.aboutProfile?.name ?? 'Band',
+        image: bandAbout?.aboutProfile?.image ?? ICON_DISC,
+        count: loading || error ? undefined : releaseCount,
+        keepLabelAndCount: true,
+      },
+    }}
+    {initialSelectedHref}
+    {aboutContent}
+    {leadingActions}
+    actions={trailingActions}
+    navigationInToolbar
+    {navigationInFilter}
+    navigationActions={bandAbout ? bandActions : undefined}
+    compactWhenOverflowing
+    countBadges
+  />
 </div>
 
 <style>

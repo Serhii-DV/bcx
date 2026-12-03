@@ -14,6 +14,7 @@ interface SectionTab {
   title?: string;
   contentId?: string;
   keepLabelWhenCompact?: boolean;
+  keepLabelAndCount?: boolean;
   compactLabel?: string;
   sortOptions?: SectionNavigationItem['sortOptions'];
   sortValue?: string;
@@ -232,7 +233,7 @@ async function handleCloseAutoFocus(event: Event) {
   {:else if tab.image}
     <img src={tab.image} alt="" class="bcx-tab-image shrink-0 rounded-sm object-cover" />
   {/if}
-  <span class="bcx-tab-label" class:keep-label={tab.keepLabelWhenCompact}>{useCompactLabel ? (tab.compactLabel ?? tabLabelText(tab)) : tabLabelText(tab)}</span>
+  <span class="bcx-tab-label" class:keep-label={tab.keepLabelWhenCompact || tab.keepLabelAndCount} class:keep-label-and-count={tab.keepLabelAndCount}>{useCompactLabel ? (tab.compactLabel ?? tabLabelText(tab)) : tabLabelText(tab)}</span>
   {@render countBadge(tab.count)}
 {/snippet}
 
@@ -435,9 +436,9 @@ async function handleCloseAutoFocus(event: Event) {
   .bcx-section-count { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box; min-width: 20px; padding: 0 6px; color: #e5e7eb; font-size: 11px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
   .bcx-tooltip-heading { display: flex; align-items: flex-start; gap: 8px; }
   .bcx-tooltip-heading strong { flex: 1; min-width: 0; }
-  .hide-counts :global(.bcx-visible-tabs .bcx-section-count) { display: none; }
+  .hide-counts :global(.bcx-visible-tabs .bcx-section-tab:not(:has(.keep-label-and-count)) > .bcx-section-count) { display: none; }
   .bcx-tab-icon-count-measurements .bcx-tab-label,
-  .icon-only :global(.bcx-visible-tabs .bcx-tab-label),
+  .icon-only :global(.bcx-visible-tabs .bcx-tab-label:not(.keep-label-and-count)),
   .compact :global(.bcx-visible-tabs .bcx-tab-label:not(.keep-label)),
   .bcx-tab-icon-measurements .bcx-tab-label:not(.keep-label) { display: none; }
   .compact :global(.bcx-visible-tabs > .bcx-section-tab),
@@ -448,6 +449,11 @@ async function handleCloseAutoFocus(event: Event) {
     min-width: 32px;
     min-height: 32px;
     padding: 8px;
+  }
+  .compact :global(.bcx-visible-tabs > .bcx-section-tab:has(.keep-label-and-count)) {
+    flex: 1 1 0%;
+    justify-content: flex-start;
+    min-width: min(100%, 6rem);
   }
   :global(.bcx-section-tab:hover),
   :global(.bcx-section-tab[data-state='active']),
