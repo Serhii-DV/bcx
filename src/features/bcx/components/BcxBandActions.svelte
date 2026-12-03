@@ -4,39 +4,38 @@ import BcxPreviewItemActions from './BcxPreviewItemActions.svelte';
 import { createItemUrl } from './itemUrl';
 
 let {
-  about,
+  item,
   bandUrl,
-  iconOnly = false,
+  toolbar = false,
+  menuLabel,
+  onPreview,
 }: {
-  about: TreeItem;
+  item: TreeItem;
   bandUrl?: string;
-  iconOnly?: boolean;
+  toolbar?: boolean;
+  menuLabel?: string;
+  onPreview?: (item: TreeItem, trigger: HTMLElement) => void;
 } = $props();
-const profile = $derived(about.aboutProfile);
-const bandName = $derived(profile?.name ?? about.label ?? 'Band');
+const profile = $derived(item.bandPreview ?? item.aboutProfile);
+const bandName = $derived(profile?.name ?? item.label ?? 'Band');
 const pageUrl = $derived(createItemUrl(bandUrl ?? profile?.url));
-const bandActionProps = $derived({
-  url: pageUrl,
-  image: profile?.image,
-  name: bandName,
-  kind: 'band' as const,
-  copyValue: bandName,
-  keepInPreview: true,
-  previewItem: pageUrl
-    ? {
-        label: bandName,
-        href: pageUrl.toString(),
-        image: profile?.image,
-        bandPreview: {
-          id: profile?.id,
-          name: bandName,
-          url: pageUrl.toString(),
-          image: profile?.image,
-          cached: false,
-        },
-      }
-    : undefined,
+const previewItem = $derived.by(() => {
+  if (item.bandPreview) return item;
+  if (!pageUrl) return undefined;
+  const url = pageUrl.toString();
+  return {
+    label: bandName,
+    href: url,
+    image: profile?.image,
+    bandPreview: {
+      id: profile?.id,
+      name: bandName,
+      url,
+      image: profile?.image,
+      cached: false,
+    },
+  };
 });
 </script>
 
-<BcxPreviewItemActions {...bandActionProps} variant="toolbar" toolbar={true} {iconOnly} copyLabelHashtag />
+<BcxPreviewItemActions url={pageUrl} image={profile?.image ?? item.image} name={bandName} kind="band" copyValue={bandName} {previewItem} {toolbar} {menuLabel} {onPreview} iconOnly={!menuLabel} copyLabelHashtag />

@@ -12,8 +12,8 @@ import { ICON_EXTERNAL_LINK, makeIcon } from 'src/features/treeview/utils/icon';
 import { getErrorMessage } from 'src/utils/getErrorMessage';
 import { getContext, type Snippet } from 'svelte';
 import { pinnedPageFromItem } from '../pinnedPage';
+import BcxBandActions from './BcxBandActions.svelte';
 import BcxPinButton from './BcxPinButton.svelte';
-import BcxPreviewItemActions from './BcxPreviewItemActions.svelte';
 import BcxReleaseItemActions from './BcxReleaseItemActions.svelte';
 import { createItemUrl } from './itemUrl';
 import { type TreeFilterContext, treeFilterContext } from './treeFilterContext';
@@ -125,7 +125,7 @@ async function openBrowserPage(url: string) {
   {#if primaryButtons.length || pinPage || itemActions || item.previewInformation || item.bandPreview}
 <div class="item-buttons">
   {#if item.bandPreview}
-    <BcxPreviewItemActions url={createItemUrl(item.bandPreview.url)} image={item.bandPreview.image ?? item.image} name={item.bandPreview.name} kind="band" copyValue={item.bandPreview.name} previewItem={item} {onPreview} iconOnly />
+    <BcxBandActions {item} {onPreview} />
   {:else if item.previewInformation}
     <BcxReleaseItemActions {item} information={item.previewInformation} {onPreview} iconOnly onFilter={treeFilter?.enabled() ? treeFilter.setQuery : undefined} />
   {:else}

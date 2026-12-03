@@ -28,6 +28,7 @@ import { formatTelegramHashtag } from 'src/utils/telegramHashtag';
 import { type Snippet, untrack } from 'svelte';
 import { musicFilterStore } from '../stores/musicFilter';
 import BcxArtistsPanel from './BcxArtistsPanel.svelte';
+import BcxBandActions from './BcxBandActions.svelte';
 import BcxItemDetailsLayout from './BcxItemDetailsLayout.svelte';
 import BcxPreviewItemActions, {
   type CopyItem,
@@ -257,8 +258,12 @@ let dates = $derived(
 
 {#snippet parentActions()}
   {#if bandLinks.parent}
-    {@const kind = bandLinks.publisher?.url.hasSameHostname(bandLinks.parent.url) ? 'label' : 'band'}
-    <BcxPreviewItemActions url={bandLinks.parent.url} image={bandLinks.parent.image} name={bandLinks.parent.name} menuLabel={bandLinks.parent.name} {kind} copyValue={bandLinks.parent.name} copyLabelHashtag={kind === 'label'} previewItem={bandPreviewItem(bandLinks.parent)} toolbar />
+    {@const parent = bandLinks.parent}
+    {#if bandLinks.publisher?.url.hasSameHostname(parent.url)}
+      <BcxPreviewItemActions url={parent.url} image={parent.image} name={parent.name} menuLabel={parent.name} kind="label" copyValue={parent.name} copyLabelHashtag previewItem={bandPreviewItem(parent)} toolbar />
+    {:else}
+      <BcxBandActions item={bandPreviewItem(parent)} menuLabel={parent.name} toolbar />
+    {/if}
   {/if}
 {/snippet}
 

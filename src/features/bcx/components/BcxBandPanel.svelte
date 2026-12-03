@@ -34,21 +34,6 @@ let {
   leadingActions?: Snippet;
   trailingActions?: Snippet;
 } = $props();
-let panel = $state<HTMLDivElement>();
-let compactActions = $state(false);
-
-$effect(() => {
-  const element = panel;
-  if (!element) return;
-  const measure = () => {
-    compactActions = element.clientWidth < 640;
-  };
-  const observer = new ResizeObserver(measure);
-  observer.observe(element);
-  measure();
-  return () => observer.disconnect();
-});
-
 let bandAbout = $derived(
   about ?? treeData?.items.find((item) => item.aboutProfile),
 );
@@ -105,10 +90,10 @@ let catalog = $derived.by(() => {
 {/snippet}
 
 {#snippet bandActions()}
-  {#if bandAbout}<BcxBandActions about={bandAbout} {bandUrl} iconOnly={compactActions} />{/if}
+  {#if bandAbout}<BcxBandActions item={bandAbout} {bandUrl} toolbar />{/if}
 {/snippet}
 
-<div bind:this={panel} class="band-panel">
+<div class="band-panel">
   <BcxFilteredCatalog
     treeData={catalog}
     categories={bandReleaseFilterCategories}
