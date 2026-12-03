@@ -94,6 +94,8 @@
 
 ### Patch Changes
 
+- The Band panel and Band Preview show About even when the profile has no external links.
+
 - Restored the three-dot action button and keyboard focus styling on tree rows.
 
 - Main navigation starts expanded in panels at least 700px wide and collapsed in narrower panels. At any width, hovering over collapsed navigation expands it over the content without shifting the layout. Click the navigation toggle to keep it expanded. Resizing across the breakpoint restores the default for that width.

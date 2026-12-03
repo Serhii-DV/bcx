@@ -205,7 +205,7 @@ export function createRootSectionTabs(items: TreeItem[], countBadges = false) {
   const orderedItems = [...items].sort((a, b) => tabOrder(a) - tabOrder(b));
 
   return orderedItems.flatMap((item) => {
-    if (!item.path || !isNode(item)) return [];
+    if (!item.path || (!item.aboutProfile && !isNode(item))) return [];
     const count = item.childrenCount ?? item.children?.length ?? 0;
     const showCount = count > 0 && item.showChildrenCount !== false;
     const label = item.aboutProfile ? 'About' : (item.label ?? '');
