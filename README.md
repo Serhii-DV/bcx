@@ -39,6 +39,16 @@ Preview the production build locally:
 pnpm preview
 ```
 
+## GitHub Actions
+
+**Run Tests** runs `make test` on pull requests and on pushes to `dev` and `main`.
+
+**Build Chrome Extension** runs `make build` on pushes to `main`. Download the
+`bcx-extension-<tag-or-commit>` artifact from the workflow run, extract it, and
+select the extracted folder with **Load unpacked** at `chrome://extensions`
+with Developer mode enabled. The artifact name uses the nearest reachable Git
+tag or, if there is no tag, the short commit SHA.
+
 ## Development Guidelines
 
 ### Code Style & Quality
