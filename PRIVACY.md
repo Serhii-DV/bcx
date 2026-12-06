@@ -6,7 +6,7 @@ BCX is an independent browser extension for browsing and organizing music on Ban
 
 History and Recently visited use your browser’s history after you choose **Allow Bandcamp history** in BCX. BCX uses page URLs, titles, and visit times to show Bandcamp pages you have visited. It processes this feature on your device and does not send browser history to the developer. You can turn it off in **Extension Info**. Use your browser’s history controls to remove visits from the browser itself.
 
-BCX also checks tab URLs locally to identify the active Bandcamp page and update the sidebar when you switch tabs.
+BCX uses Bandcamp tab URLs locally to identify the active page and updates the sidebar when you switch tabs.
 
 ## Bandcamp pages and library sync
 
@@ -18,7 +18,7 @@ When you start an availability check, BCX requests the saved pages from Bandcamp
 
 ## Local storage and deletion
 
-BCX stores saved music metadata, synced lists, pins, preferences, and diagnostics in your browser profile. Sync can keep entries that are no longer in your Bandcamp lists. Saved data stays in the profile until removed. The local Activity log retains recent operations for up to seven days, and the Storage panel shows up to 365 days of daily usage measurements. Bandcamp sync can also log local diagnostic details, including API requests and responses, to the browser’s extension console.
+BCX stores saved music metadata, synced lists, pins, preferences, and diagnostics in your browser profile. Sync can keep entries that are no longer in your Bandcamp lists. Saved data stays in the profile until removed. The local Activity log retains recent operations for up to seven days, and the Storage panel shows up to 365 days of daily usage measurements.
 
 You can clear the Activity log in BCX. Uninstall BCX to remove its local extension data from that browser profile. Uninstalling does not delete your browser history or change your Bandcamp account.
 

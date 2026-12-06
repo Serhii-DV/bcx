@@ -19,11 +19,8 @@ Filter and preview Bandcamp releases, browse your synced collection and wishlist
 | `history` | History and Recently visited show Bandcamp visits from the browser. BCX reads history after the user enables Bandcamp history. |
 | `storage` | Saves local preferences, pins, sync progress, and storage diagnostics. |
 | `alarms` | Schedules measurements for the local Storage history view. |
-| `tabs` | Identifies the active Bandcamp page for the sidebar, follows tab changes, and manages the temporary Bandcamp sync tab. |
 | `sidePanel` | Opens and displays the BCX sidebar. |
-| `https://*.bandcamp.com/*` | Runs the Bandcamp page features and lets BCX obtain Bandcamp page and library data for the extension’s catalogs. |
-
-Use the uploaded manifest to reconcile the permission fields. The current manifest also declares `scripting` and `activeTab`. The release permission review should resolve those declarations before certification.
+| `https://*.bandcamp.com/*` | Runs BCX on Bandcamp, identifies Bandcamp tabs for the sidebar, and reads Bandcamp page and library data for the catalogs. |
 
 ### Data categories and certification
 

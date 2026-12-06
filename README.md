@@ -33,7 +33,9 @@ Start the dev server, and the app will be available at [http://localhost:3000](h
 pnpm dev
 ```
 
-Build the app for production:
+Load `dist/` in Chrome for local development. The development build includes the BCX page and sync debugging tools.
+
+Stop the development server before building for production. Both commands write to `dist/`.
 
 ```bash
 pnpm build

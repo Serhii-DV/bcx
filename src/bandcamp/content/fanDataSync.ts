@@ -14,12 +14,12 @@ export async function loadFanData(account: unknown, dataset: unknown) {
     throw new Error('Invalid sync request.');
   const page = new PageCollection({
     captureResponse:
-      dataset === 'identity'
-        ? undefined
-        : createFanResponseCapture(account, dataset),
+      __BCX_DEVTOOLS__ && dataset !== 'identity'
+        ? createFanResponseCapture(account, dataset)
+        : undefined,
   });
   const data = page.getPageData();
-  await captureFanPageData(account, data);
+  if (__BCX_DEVTOOLS__) await captureFanPageData(account, data);
   if (
     location.hostname !== 'bandcamp.com' ||
     data?.fan_data?.fan_id !== account.fanId ||

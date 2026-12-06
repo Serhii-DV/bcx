@@ -35,7 +35,9 @@ export class BandcampPageData {
       ) as MusicPageData;
     }
 
-    console.log('[BandcampPageData] Page Data Loaded:', this.pageData);
+    if (typeof __BCX_DEVTOOLS__ !== 'undefined' && __BCX_DEVTOOLS__) {
+      console.log('[BandcampPageData] Page Data Loaded:', this.pageData);
+    }
 
     return this;
   }

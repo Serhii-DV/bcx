@@ -43,11 +43,16 @@ onMount(() => {
   const handleUpdated = (
     tabId: number,
     changeInfo: chrome.tabs.OnUpdatedInfo,
+    tab: chrome.tabs.Tab,
   ) => {
     const navigationUrls =
       sidePanelSections?.flatMap((section) => section.navigationUrls ?? []) ??
       [];
     if (
+      // Chrome withholds the destination URL when a Bandcamp tab leaves a permitted host.
+      (activeTab?.id === tabId &&
+        changeInfo.status === 'complete' &&
+        !tab.url) ||
       (!activeTab &&
         tabId === activeBrowserTabId &&
         (changeInfo.url || changeInfo.status === 'complete')) ||

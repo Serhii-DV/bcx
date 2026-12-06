@@ -3,29 +3,39 @@ import { defineConfig } from '@rsbuild/core';
 import { pluginSvelte } from '@rsbuild/plugin-svelte';
 import pkg from './package.json';
 import { manifestPlugin } from './src/build/manifestPlugin';
+import manifest from './src/manifest.json';
 
-export default function (env: any = {}, argv: Record<string, any> = {}) {
-  const isProd = env.envMode === 'production';
+export default function ({ command }: { command?: string } = {}) {
+  const isDevelopment = command === 'dev';
 
   return defineConfig({
     splitChunks: false, // Disable code splitting for browser extensions
     plugins: [
       pluginSvelte(),
       manifestPlugin({
-        appendDevData: !isProd,
-        minify: isProd,
+        appendDevData: isDevelopment,
+        minify: !isDevelopment,
         customFields: {
           version: pkg.version,
           description: pkg.description,
+          ...(isDevelopment && {
+            web_accessible_resources: [
+              ...manifest.web_accessible_resources,
+              {
+                resources: ['static/js/bcx.js'],
+                matches: manifest.content_scripts[0].matches,
+              },
+            ],
+          }),
         },
       }),
     ],
     source: {
+      define: { __BCX_DEVTOOLS__: JSON.stringify(isDevelopment) },
       entry: {
-        bcx: {
-          import: './src/app/bcx/bcx.ts',
-          html: false,
-        },
+        ...(isDevelopment && {
+          bcx: { import: './src/app/bcx/bcx.ts', html: false },
+        }),
         popup: './src/popup/main.ts',
         sidepanel: './src/sidepanel/main.ts',
         background: {

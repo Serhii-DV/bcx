@@ -43,7 +43,7 @@
 - Fixed fan-list pagination, account validation, sync recovery, and panel refreshes.
 - Following Bands sync now completes when Bandcamp reports more bands than its API returns.
 - Music-library reads now use IndexedDB directly, removing legacy serialization.
-- Sync logs raw fan-page and API responses to the service-worker console.
+- Release builds request fewer browser permissions and reserve page and sync debugging tools for development.
 - Tree rows now select on click and expand or open on double-click, with consistent keyboard controls and focus styling.
 - Improved release preview performance and preserved completed availability checks when interrupted.
 - Temporarily hide third-party `.b2d-widget-container` widgets on Bandcamp pages.
