@@ -70,7 +70,6 @@ make build         # Build the production extension
 make test          # Run RSTest
 make test-dev      # Run tests in watch mode
 make format        # Format code (writes changes)
-make changeset     # Add a new changeset
 ```
 
 Additional commands without Make targets:

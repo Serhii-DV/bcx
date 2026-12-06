@@ -42,7 +42,3 @@ test-dev: ## Run tests in watch mode
 .PHONY: format
 format: ## Format the code
 	$(PNPM_BIN) format
-
-.PHONY: changeset
-changeset: ## Add a new changeset
-	$(PNPM_BIN) changeset

@@ -21,6 +21,9 @@
 - Filter Following Bands by year or country.
 - Tree filters show matching and total item counts.
 - Bandcamp music pages now support exact price filters, unknown release years, and per-album year counts.
+- Bandcamp music pages show release years, artists, and keywords, with filter badges and query counts.
+- Bandcamp music page filters accept a query from the URL.
+- Added support for Various Artists releases and local storage of Bandcamp band and release data.
 - Collection and Wishlist sync now save album and track details, including artwork and list prices.
 - Added shared fan-list sync with access to unavailable releases and former follows.
 - History now supports search, previews, visit timestamps, and progressive loading.
