@@ -100,6 +100,11 @@ function installChrome(chromeMock: ChromeTestMock) {
         ...chromeMock.runtime,
       },
       history: chromeMock.history,
+      storage: {
+        local: {
+          get: async (key: string) => ({ [key]: true }),
+        },
+      },
     },
     configurable: true,
   });

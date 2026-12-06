@@ -10,6 +10,7 @@ import {
   syncJobStorage,
 } from 'src/bandcamp/domain/fanData/sync';
 import { MUSIC_LIBRARY_REVISION_KEY } from 'src/bandcamp/domain/storage/musicLibraryProtocol';
+import { BANDCAMP_HISTORY_ENABLED_KEY, History } from 'src/core/history';
 import type { SidePanelHeader } from 'src/features/bcx/sidePanelHeader';
 import type { SidePanelSection } from 'src/features/treeview/SidePanelSection';
 import { RELEASE_CALENDAR_ID } from 'src/features/treeview/sections/ReleaseCalendarSection';
@@ -50,6 +51,7 @@ import BcxDrawerButton from './BcxDrawerButton.svelte';
 import BcxExtensionInfo from './BcxExtensionInfo.svelte';
 import BcxFanDataSync from './BcxFanDataSync.svelte';
 import BcxFilteredCatalog from './BcxFilteredCatalog.svelte';
+import BcxHistoryPrivacy from './BcxHistoryPrivacy.svelte';
 import BcxItemPreviewPanel from './BcxItemPreviewPanel.svelte';
 import BcxMainNavigation from './BcxMainNavigation.svelte';
 import BcxPanelHeading from './BcxPanelHeading.svelte';
@@ -105,6 +107,7 @@ function setNavigationExpanded(expanded: boolean) {
   navigationOverride = expanded;
 }
 const mainContentId = $props.id();
+let historyEnabled = $state<boolean>();
 let sectionTreeDataById: Record<string, TreeData> = $state({});
 let releaseVisitedById: Record<string, boolean> = $state({});
 let requestedPreviewSections = $state<Record<string, boolean>>({});
@@ -314,7 +317,7 @@ const sectionRequests = new Map<string, number>();
 const sectionTitles: Record<string, string> = {
   Collection: 'Browse releases in your Bandcamp collection.',
   Wishlist: 'Browse releases saved to your Bandcamp wishlist.',
-  History: 'Revisit Bandcamp artists, labels, and releases you have viewed.',
+  History: 'Revisit Bandcamp pages from your browser history.',
   'Release Calendar':
     'Browse upcoming and recently released music saved by BCX.',
   'Following Bands': 'Browse artists and labels you follow on Bandcamp.',
@@ -493,6 +496,7 @@ function shouldShowBreadcrumb(section: SidePanelSection): boolean {
 
 async function loadSectionTreeData(section: SidePanelSection, force = false) {
   if (section.releasePreview) return;
+  if (section.id === 'history' && !historyEnabled) return;
   if (
     !force &&
     (sectionTreeDataById[section.id] || sectionLoadingById[section.id])
@@ -553,6 +557,10 @@ async function loadSectionTreeData(section: SidePanelSection, force = false) {
 }
 
 onMount(() => {
+  let mounted = true;
+  const initializeHistoryAccess = (enabled: boolean) => {
+    if (mounted && historyEnabled === undefined) historyEnabled = enabled;
+  };
   const pending = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let jobReadGeneration = 0;
@@ -574,6 +582,16 @@ onMount(() => {
     changes: Record<string, chrome.storage.StorageChange>,
     area: string,
   ) => {
+    if (area === 'local' && BANDCAMP_HISTORY_ENABLED_KEY in changes) {
+      historyEnabled = changes[BANDCAMP_HISTORY_ENABLED_KEY]?.newValue === true;
+      if (!historyEnabled) {
+        sectionRequests.delete('history');
+        const next = { ...sectionTreeDataById };
+        delete next.history;
+        sectionTreeDataById = next;
+        sectionLoadingById = { ...sectionLoadingById, history: false };
+      }
+    }
     const musicChanged =
       area === 'session' && MUSIC_LIBRARY_REVISION_KEY in changes;
     const fanValue =
@@ -615,7 +633,11 @@ onMount(() => {
     }, 100);
   };
   chrome.storage.onChanged.addListener(changed);
+  void History.isEnabled().then(initializeHistoryAccess, () =>
+    initializeHistoryAccess(false),
+  );
   return () => {
+    mounted = false;
     sectionLoadGeneration++;
     jobReadGeneration++;
     clearTimeout(timer);
@@ -722,6 +744,7 @@ $effect(() => {
   }
   const section = sections.find((section) => section.id === selectedSectionId);
   if (section) {
+    if (section.id === 'history' && !historyEnabled) return;
     if (section.releasePreview) releaseVisitedById[section.id] = true;
     untrack(() => void loadSectionTreeData(section));
   }
@@ -795,6 +818,7 @@ $effect(() => {
                 {#if selectedSectionId === dashboardTabId}
                   <BcxDashboard
                     errorMessage={dashboardError}
+                    {historyEnabled}
                     onViewReleaseCalendar={sections.some(({ id }) => id === RELEASE_CALENDAR_ID) ? () => openDashboardSection(RELEASE_CALENDAR_ID) : undefined}
                     onViewHistory={sections.some(({ id }) => id === 'history') ? () => openDashboardSection('history') : undefined}
                   />
@@ -827,7 +851,11 @@ $effect(() => {
                   {#if section.fanSync}
                     {#if sectionErrorById[section.id]}<p role="alert" class="bcx-section-content">{sectionErrorById[section.id]}</p>{/if}
                   {/if}
-                  {#if section.releasePreview}
+                  {#if section.id === 'history' && !historyEnabled}
+                    {#if selectedSectionId === section.id && historyEnabled === false}
+                      <div class="bcx-section-content"><BcxHistoryPrivacy enabled={false} /></div>
+                    {/if}
+                  {:else if section.releasePreview}
                     {#if releaseVisitedById[section.id]}
                       <BcxReleasePreview item={section.releasePreview} leadingActions={!browserPanel && !navigationExpanded ? closeAction : undefined} />
                     {/if}
@@ -929,7 +957,7 @@ $effect(() => {
               </div>
 
               <div id={`${mainContentId}-${infoTabId}`} data-bcx-main-section role="region" aria-label="Extension Info" hidden={selectedSectionId !== infoTabId} class="bcx-tab-content bcx-info-scroll">
-                <BcxExtensionInfo />
+                <BcxExtensionInfo {historyEnabled} />
               </div>
               </BcxItemPreviewPanel>
               </div>

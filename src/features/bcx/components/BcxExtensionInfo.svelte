@@ -1,6 +1,9 @@
 <script lang="ts">
 import iconUrl from 'src/assets/icons/icon-48.png';
 import { version } from '../../../../package.json';
+import BcxHistoryPrivacy from './BcxHistoryPrivacy.svelte';
+
+let { historyEnabled }: { historyEnabled: boolean | undefined } = $props();
 </script>
 
 <section class="extension-info" aria-labelledby="extension-info-heading">
@@ -30,6 +33,11 @@ import { version } from '../../../../package.json';
     </li>
   </ul>
 
+  <div class="privacy">
+    <a class="text-sky-300 underline" href="https://github.com/Serhii-DV/bcx/blob/HEAD/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+    {#if historyEnabled !== undefined}<BcxHistoryPrivacy enabled={historyEnabled} />{/if}
+  </div>
+
   <div class="shortcut">
     <span>Toggle panel</span>
     <kbd>Ctrl+Shift+X</kbd>
@@ -45,6 +53,7 @@ import { version } from '../../../../package.json';
   h2 { margin: 0; color: #f9fafb; font-size: 1.125rem; font-weight: 600; line-height: 1.75rem; }
   .identity p { color: #d1d5db; font-size: 0.875rem; line-height: 1.25rem; }
   p { margin: 0; text-wrap: pretty; }
+  .privacy { display: grid; gap: 12px; padding: 14px 12px; border-bottom: 1px solid #374151; }
   .version { display: inline-block; max-width: 100%; margin-top: 12px; padding: 2px 10px; border: 1px solid #164e63; border-radius: 999px; background: #083344; color: #a5f3fc; font-size: 0.6875rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .features { margin: 0; padding: 0; border-top: 1px solid #374151; border-bottom: 1px solid #374151; list-style: none; }
   li { padding: 14px 12px; }

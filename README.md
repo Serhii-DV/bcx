@@ -2,6 +2,8 @@
 
 A browser extension for enhancing the Bandcamp music discovery experience with filtering and enhanced navigation capabilities.
 
+[Privacy policy](PRIVACY.md)
+
 ## Tech Stack
 
 - **Framework**: Svelte 5 with TypeScript

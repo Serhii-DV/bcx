@@ -145,6 +145,7 @@ async function request(nextAction?: FanSyncAction) {
   <div class="description">
     <h3>Keep your saved lists up to date</h3>
     <p>Update your Collection, Wishlist, Following Bands, and Following Genres in BCX after buying music, editing your wishlist, or changing who you follow.</p>
+    <p class="data-use">Sync uses your signed-in session and sends your fan ID and list requests to Bandcamp. Availability checks request the saved pages from Bandcamp. BCX keeps the results on this device.</p>
     <p class="saved-history"><strong>Your history stays saved.</strong> Sync keeps previous entries, even when they disappear from your Bandcamp lists.</p>
   </div>
   <div class="actions">
@@ -208,6 +209,7 @@ async function request(nextAction?: FanSyncAction) {
   .description { margin-bottom: 20px; padding: 16px; border: 1px solid #374151; border-left: 3px solid #04b1fe; border-radius: 8px; background: #1f2937; line-height: 1.7; }
   .description h3 { margin: 0 0 8px; color: #f9fafb; font-weight: 600; }
   .description p { margin: 0; }
+  .description .data-use { margin-top: 8px; }
   .description .saved-history { margin-top: 14px; padding-top: 12px; border-top: 1px solid #374151; color: #9ca3af; }
   .saved-history strong { color: #d1d5db; font-weight: 600; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }

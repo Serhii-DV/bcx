@@ -6,7 +6,7 @@
 
 ### Minor Changes
 
-- Added a Dashboard with recently visited bands and releases.
+- Added a Dashboard with recently visited bands and releases after you allow Bandcamp history access.
 - Added a Release Calendar for upcoming releases and the past 30 days, with a Dashboard widget.
 - Added persistent, reorderable sidebar pins for bands, releases, and tracks.
 - Added responsive side-panel navigation with saved item counts and direct access to catalog views.
