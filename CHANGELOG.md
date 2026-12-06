@@ -32,6 +32,7 @@
 ### Patch Changes
 
 - GitHub Actions runs tests on pull requests and provides a downloadable Chrome extension build for pushes to `main`.
+- The pre-commit hook stages Biome fixes and protects unstaged edits, including edits to newly added files.
 - Band profiles now show About even when they have no external links.
 - Sidebar navigation defaults to expanded at 700px and above, and expands on hover without shifting content.
 - Band catalogs preserve the original order of albums and standalone tracks.

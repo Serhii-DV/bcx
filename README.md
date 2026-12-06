@@ -19,6 +19,10 @@ Install the dependencies:
 pnpm install
 ```
 
+Run `make setup` to install dependencies and enable the repository's pre-commit
+hook. The hook runs Biome on staged files, stages its fixes, and stops if those
+files have unstaged edits or Biome reports errors it cannot fix automatically.
+
 ## Development
 
 Start the dev server, and the app will be available at [http://localhost:3000](http://localhost:3000).
