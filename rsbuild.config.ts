@@ -3,6 +3,7 @@ import { defineConfig } from '@rsbuild/core';
 import { pluginSvelte } from '@rsbuild/plugin-svelte';
 import pkg from './package.json';
 import { manifestPlugin } from './src/build/manifestPlugin';
+import { thirdPartyLicenseFiles } from './src/build/thirdPartyLicenses';
 import manifest from './src/manifest.json';
 
 export default function ({ command }: { command?: string } = {}) {
@@ -65,6 +66,9 @@ export default function ({ command }: { command?: string } = {}) {
       },
       assetPrefix: './',
       copy: [
+        { from: './LICENSE' },
+        { from: './THIRD_PARTY_NOTICES.md' },
+        ...thirdPartyLicenseFiles,
         {
           from: './src/assets',
           to: './assets',

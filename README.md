@@ -57,6 +57,15 @@ select the extracted folder with **Load unpacked** at `chrome://extensions`
 with Developer mode enabled. The artifact name uses the nearest reachable Git
 tag or, if there is no tag, the short commit SHA.
 
+The matching `-source` artifact contains the source tree from the same commit.
+`SOURCE.txt` in the built extension links to the public source archive.
+For store submissions, use the [release licensing instructions](docs/release-licensing.md).
+
+## License
+
+BCX is licensed under the [GNU General Public License, version 3](LICENSE).
+Third-party components retain the licenses listed in the [third-party notices](THIRD_PARTY_NOTICES.md).
+
 ## Development Guidelines
 
 ### Code Style & Quality
