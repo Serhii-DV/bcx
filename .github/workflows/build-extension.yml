@@ -1,0 +1,66 @@
+name: Build Chrome Extension
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build_extension:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: '12.8.1'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build extension
+        run: make build
+
+      - name: Name build artifact
+        id: artifact
+        run: |
+          version=$(git describe --tags --abbrev=0 2>/dev/null || git rev-parse --short HEAD)
+          echo "name=bcx-extension-${version//[^a-zA-Z0-9._-]/-}" >> "$GITHUB_OUTPUT"
+
+      - name: Package matching source
+        run: |
+          revision=$(git rev-parse HEAD)
+          printf 'BCX corresponding source\n\nRevision %s\nDownload %s/%s/archive/%s.zip\n\nBuild instructions are in README.md in the source archive.\n' \
+            "$revision" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$revision" > dist/SOURCE.txt
+          git archive --format=zip --prefix=bcx-source/ --output=bcx-source.zip "$revision"
+
+      - name: Upload built extension
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Upload matching source archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}-source
+          path: bcx-source.zip
+          if-no-files-found: error
+          overwrite: true

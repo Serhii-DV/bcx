@@ -12,15 +12,7 @@
   "background": {
     "service_worker": "static/js/background.js"
   },
-  "permissions": [
-    "alarms",
-    "activeTab",
-    "storage",
-    "scripting",
-    "history",
-    "sidePanel",
-    "tabs"
-  ],
+  "permissions": ["alarms", "storage", "history", "sidePanel"],
   "host_permissions": ["https://*.bandcamp.com/*"],
   "content_scripts": [
     {
@@ -32,7 +24,6 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "static/js/bcx.js",
         "static/css/bandcamp.content.app.css",
         "static/css/bandcamp.content.page.music.css",
         "assets/0.gif"

@@ -1,11 +1,31 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -eo pipefail
 
-if git status --short | grep --quiet '^MM'; then
-  printf '%s\n' "ERROR: Some staged files have unstaged changes" >&2
-  exit 1;
-fi
+git diff --cached --name-only --diff-filter=ACMRT -z | {
+  staged_files=()
+  files_to_check=()
+  while IFS= read -r -d '' path; do
+    staged_files+=("./$path")
+    if [[ -f "$path" && ! -L "$path" ]]; then
+      files_to_check+=("./$path")
+    fi
+  done
 
-npx @biomejs/biome check --write --staged --files-ignore-unknown=true --no-errors-on-unmatched
+  if (( ${#staged_files[@]} == 0 )); then
+    exit 0
+  fi
 
-git update-index --again
+  if ! git --literal-pathspecs diff --quiet -- "${staged_files[@]}"; then
+    printf '%s\n' 'Staged files have unstaged changes. Resolve them before running the pre-commit hook.' >&2
+    exit 1
+  fi
+
+  if (( ${#files_to_check[@]} == 0 )); then
+    exit 0
+  fi
+
+  status=0
+  pnpm exec biome check --write --files-ignore-unknown=true --no-errors-on-unmatched -- "${files_to_check[@]}" || status=$?
+  git --literal-pathspecs add -- "${files_to_check[@]}"
+  exit "$status"
+}

@@ -172,7 +172,8 @@ function createActiveMusicBandData(): ActiveMusicBandData | null {
   };
 }
 
-injectJSFile(getExtensionUrl('static/js/bcx.js'), () => {
-  console.log('[static/js/bcx.js]', 'Injected BCX dev tools script JS file');
-  window.addEventListener('message', BCXEventListener);
-});
+if (__BCX_DEVTOOLS__) {
+  injectJSFile(getExtensionUrl('static/js/bcx.js'), () => {
+    window.addEventListener('message', BCXEventListener);
+  });
+}

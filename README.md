@@ -2,6 +2,8 @@
 
 A browser extension for enhancing the Bandcamp music discovery experience with filtering and enhanced navigation capabilities.
 
+[Privacy policy](PRIVACY.md)
+
 ## Tech Stack
 
 - **Framework**: Svelte 5 with TypeScript
@@ -19,6 +21,10 @@ Install the dependencies:
 pnpm install
 ```
 
+Run `make setup` to install dependencies and enable the repository's pre-commit
+hook. The hook runs Biome on staged files, stages its fixes, and stops if those
+files have unstaged edits or Biome reports errors it cannot fix automatically.
+
 ## Development
 
 Start the dev server, and the app will be available at [http://localhost:3000](http://localhost:3000).
@@ -27,7 +33,9 @@ Start the dev server, and the app will be available at [http://localhost:3000](h
 pnpm dev
 ```
 
-Build the app for production:
+Load `dist/` in Chrome for local development. The development build includes the BCX page and sync debugging tools.
+
+Stop the development server before building for production. Both commands write to `dist/`.
 
 ```bash
 pnpm build
@@ -38,6 +46,25 @@ Preview the production build locally:
 ```bash
 pnpm preview
 ```
+
+## GitHub Actions
+
+**Run Tests** runs `make test` on pull requests and on pushes to `dev` and `main`.
+
+**Build Chrome Extension** runs `make build` on pushes to `main`. Download the
+`bcx-extension-<tag-or-commit>` artifact from the workflow run, extract it, and
+select the extracted folder with **Load unpacked** at `chrome://extensions`
+with Developer mode enabled. The artifact name uses the nearest reachable Git
+tag or, if there is no tag, the short commit SHA.
+
+The matching `-source` artifact contains the source tree from the same commit.
+`SOURCE.txt` in the built extension links to the public source archive.
+For store submissions, use the [release licensing instructions](docs/release-licensing.md).
+
+## License
+
+BCX is licensed under the [GNU General Public License, version 3](LICENSE).
+Third-party components retain the licenses listed in the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Development Guidelines
 

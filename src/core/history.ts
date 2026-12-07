@@ -1,38 +1,40 @@
 /// <reference types="chrome" />
 
-import { arrayPreview, console } from '../utils/console';
 import { type Message, MessageType } from './message';
+import { Storage } from './storage';
+
+export const BANDCAMP_HISTORY_ENABLED_KEY = '/privacy/bandcamp-history';
 
 export class History {
+  static async isEnabled(): Promise<boolean> {
+    const storage = new Storage(chrome.storage.local);
+    return (await storage.getByKey(BANDCAMP_HISTORY_ENABLED_KEY)) === true;
+  }
+
+  static setEnabled(enabled: boolean): Promise<void> {
+    return new Storage(chrome.storage.local).setByKey(
+      BANDCAMP_HISTORY_ENABLED_KEY,
+      enabled,
+    );
+  }
+
   static async search(
     query: chrome.history.HistoryQuery,
   ): Promise<chrome.history.HistoryItem[]> {
-    console.log('[History.search]', query);
-
-    // Check if we're in a context where chrome.history is available
+    if (!(await History.isEnabled())) return [];
     if (typeof chrome !== 'undefined' && chrome.history) {
-      return historySearch(query).then((results) => {
-        console.log('[History.search]', ...arrayPreview(results));
-        return results;
-      });
+      return historySearch(query);
     }
 
-    // If not available (e.g., in content script), use message passing
     return new Promise((resolve, reject) => {
       const message: Message = { type: MessageType.HISTORY_SEARCH, query };
-      console.log('[History.search]', 'sending message', message);
       chrome.runtime.sendMessage(message, (response) => {
         if (chrome.runtime.lastError) {
-          console.error(
-            'Failed to send history search message:',
-            chrome.runtime.lastError,
-          );
           return reject(chrome.runtime.lastError);
         }
         if (response.error) {
           return reject(new Error(response.error));
         }
-        console.log('[History.search]', ...arrayPreview(response.results));
         resolve(response.results);
       });
     });
@@ -45,11 +47,6 @@ function historySearch(
   return new Promise((resolve, reject) => {
     chrome.history.search(query, (results) => {
       if (chrome.runtime.lastError) {
-        console.error(
-          'Cannot retrieve history for query:',
-          query,
-          chrome.runtime.lastError,
-        );
         return reject(chrome.runtime.lastError);
       }
       resolve(results);

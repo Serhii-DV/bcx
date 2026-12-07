@@ -6,7 +6,7 @@
 
 ### Minor Changes
 
-- Added a Dashboard with recently visited bands and releases.
+- Added a Dashboard with recently visited bands and releases after you allow Bandcamp history access.
 - Added a Release Calendar for upcoming releases and the past 30 days, with a Dashboard widget.
 - Added persistent, reorderable sidebar pins for bands, releases, and tracks.
 - Added responsive side-panel navigation with saved item counts and direct access to catalog views.
@@ -21,6 +21,9 @@
 - Filter Following Bands by year or country.
 - Tree filters show matching and total item counts.
 - Bandcamp music pages now support exact price filters, unknown release years, and per-album year counts.
+- Bandcamp music pages show release years, artists, and keywords, with filter badges and query counts.
+- Bandcamp music page filters accept a query from the URL.
+- Added support for Various Artists releases and local storage of Bandcamp band and release data.
 - Collection and Wishlist sync now save album and track details, including artwork and list prices.
 - Added shared fan-list sync with access to unavailable releases and former follows.
 - History now supports search, previews, visit timestamps, and progressive loading.
@@ -31,6 +34,8 @@
 
 ### Patch Changes
 
+- GitHub Actions runs tests on pull requests and provides a downloadable Chrome extension build for pushes to `main`.
+- The pre-commit hook stages Biome fixes and protects unstaged edits, including edits to newly added files.
 - Band profiles now show About even when they have no external links.
 - Sidebar navigation defaults to expanded at 700px and above, and expands on hover without shifting content.
 - Band catalogs preserve the original order of albums and standalone tracks.
@@ -38,7 +43,7 @@
 - Fixed fan-list pagination, account validation, sync recovery, and panel refreshes.
 - Following Bands sync now completes when Bandcamp reports more bands than its API returns.
 - Music-library reads now use IndexedDB directly, removing legacy serialization.
-- Sync logs raw fan-page and API responses to the service-worker console.
+- Release builds request fewer browser permissions and reserve page and sync debugging tools for development.
 - Tree rows now select on click and expand or open on double-click, with consistent keyboard controls and focus styling.
 - Improved release preview performance and preserved completed availability checks when interrupted.
 - Temporarily hide third-party `.b2d-widget-container` widgets on Bandcamp pages.

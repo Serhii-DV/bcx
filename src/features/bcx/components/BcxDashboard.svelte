@@ -5,16 +5,18 @@ import { HistoryTreeItem } from 'src/features/treeview/items/HistoryTreeItem';
 import { TreeData } from 'src/features/treeview/TreeData';
 import { TREE_ITEM_LAYOUT } from 'src/features/treeview/TreeItem';
 import { getErrorMessage } from 'src/utils/getErrorMessage';
-import { onMount } from 'svelte';
 import BcxDashboardReleaseCalendar from './BcxDashboardReleaseCalendar.svelte';
+import BcxHistoryPrivacy from './BcxHistoryPrivacy.svelte';
 import BcxTreeBrowser from './BcxTreeBrowser.svelte';
 
 let {
   errorMessage = '',
+  historyEnabled,
   onViewReleaseCalendar,
   onViewHistory,
 }: {
   errorMessage?: string;
+  historyEnabled: boolean | undefined;
   onViewReleaseCalendar?: () => void;
   onViewHistory?: () => void;
 } = $props();
@@ -44,7 +46,8 @@ async function loadRecentPages() {
   }
 }
 
-onMount(() => {
+$effect(() => {
+  if (!historyEnabled) return;
   void loadRecentPages();
   const history = chrome.history;
   const visited = (item: chrome.history.HistoryItem) => {
@@ -66,23 +69,28 @@ onMount(() => {
 <div class="dashboard">
   {#if errorMessage}<p class="error" role="alert">{errorMessage}</p>{/if}
   <BcxDashboardReleaseCalendar onOpen={onViewReleaseCalendar} />
-  <section aria-labelledby="return-history-heading" aria-busy={loading}>
-    <h2 id="return-history-heading"><History size={16} aria-hidden="true" />Recently visited <span class="count">{recent.items.length}</span></h2>
-    {#if historyError}
+  <section aria-labelledby="return-history-heading" aria-busy={historyEnabled === undefined || (historyEnabled && loading)}>
+    <h2 id="return-history-heading"><History size={16} aria-hidden="true" />Recently visited {#if historyEnabled}<span class="count">{recent.items.length}</span>{/if}</h2>
+    {#if historyEnabled === false}
+      <BcxHistoryPrivacy enabled={false} />
+    {:else if historyEnabled}
+      <p class="empty">Bandcamp pages from your browser history.</p>
+      {#if historyError}
       <p class="error" role="alert">{historyError} <button type="button" onclick={() => void loadRecentPages()}>Retry</button></p>
-    {/if}
-    {#if recent.items.length}
+      {/if}
+      {#if recent.items.length}
       <BcxTreeBrowser treeData={recent} showFilter={false} showBreadcrumb={false} nativeTabNavigation={true} />
-    {:else if loading}
+      {:else if loading}
       <p class="empty" role="status">Loading recently visited pages...</p>
-    {:else if !historyError}
-      <p class="empty">Your recently visited Bandcamp pages will appear here.</p>
-    {/if}
-    {#if onViewHistory}
+      {:else if !historyError}
+      <p class="empty">No recently visited Bandcamp pages.</p>
+      {/if}
+      {#if onViewHistory}
       <button type="button" class="view-history" onclick={onViewHistory}>View history <ArrowRight size={14} aria-hidden="true" /></button>
+      {/if}
     {/if}
   </section>
-  {#if !loading && !historyError && !recent.items.length}
+  {#if historyEnabled === false || (historyEnabled && !loading && !historyError && !recent.items.length)}
     <a class="explore" href="https://bandcamp.com/discover" target="_blank" rel="noopener noreferrer"><Compass size={16} aria-hidden="true" />Explore Bandcamp</a>
   {/if}
 </div>

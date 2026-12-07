@@ -87,7 +87,7 @@ async function updateSidePanelOptions(
   tabId: number,
   tabUrl?: string,
 ): Promise<void> {
-  if (!chrome.sidePanel || !tabUrl || isFanSyncTabUrl(tabUrl)) return;
+  if (!chrome.sidePanel || isFanSyncTabUrl(tabUrl)) return;
   const enabled = true;
   if (sidePanelEnabledByTabId.get(tabId) === enabled) return;
   await chrome.sidePanel.setOptions({ tabId, path: SIDEPANEL_PATH, enabled });
@@ -123,7 +123,7 @@ async function getActiveBandcampTab(): Promise<chrome.tabs.Tab | null> {
 // Handle messages from content scripts
 chrome.runtime.onMessage.addListener(
   (message: Message, _sender, sendResponse) => {
-    if (message.type === MessageType.LOG_FAN_SYNC_DEBUG) {
+    if (__BCX_DEVTOOLS__ && message.type === MessageType.LOG_FAN_SYNC_DEBUG) {
       if (
         _sender.id !== chrome.runtime.id ||
         !isFanSyncTabUrl(_sender.tab?.url) ||
