@@ -196,17 +196,21 @@ async function openBrowserPage(url: string) {
 <span class="item-label-content">
   {#if item.labelPrefix}<span class="item-label-prefix text-gray-400">{item.labelPrefix}</span>{/if}
   <span class="item-label">{item.label}</span>
-  {#if item.price}
-    <span class="item-price text-gray-300 text-xs">{item.price}</span>
-  {/if}
   {#if displayUrl}
     <span class="item-url text-gray-400">{displayUrl}</span>
   {/if}
-  {#if item.timestamp}
-    {@render treeItemTimestamp(item.timestamp)}
-  {/if}
-  {#if item.secondaryTimestamp}
-    {@render treeItemTimestamp(item.secondaryTimestamp)}
+  {#if item.timestamp || item.secondaryTimestamp || item.price}
+    <span class="item-metadata flex flex-wrap items-baseline gap-x-2">
+      {#if item.timestamp}
+        {@render treeItemTimestamp(item.timestamp)}
+      {/if}
+      {#if item.secondaryTimestamp}
+        {@render treeItemTimestamp(item.secondaryTimestamp)}
+      {/if}
+      {#if item.price}
+        <span class="item-price text-gray-300 text-xs">{item.price}</span>
+      {/if}
+    </span>
   {/if}
 </span>
 {#if showActions}
