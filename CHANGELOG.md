@@ -45,6 +45,7 @@
 - Music-library reads now use IndexedDB directly, removing legacy serialization.
 - Release builds request fewer browser permissions and reserve page and sync debugging tools for development.
 - Tree rows now select on click and expand or open on double-click, with consistent keyboard controls and focus styling.
+- Tree View shows release prices after the timestamps in the same row.
 - Improved release preview performance and preserved completed availability checks when interrupted.
 - Temporarily hide third-party `.b2d-widget-container` widgets on Bandcamp pages.
 - Improved artwork fallbacks and History recognition of band artist pages.
